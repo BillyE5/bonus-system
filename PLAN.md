@@ -39,10 +39,10 @@
 ---
 
 ## Phase 0｜環境準備（約 0.5 天）
-- [ ] 安裝 JDK 25（建議用 SDKMAN 或 Temurin）
-- [ ] 安裝 Docker Desktop、Git、IntelliJ IDEA Community
-- [ ] 建立 GitHub repo `bonus-system`
-- [ ] 把 `CLAUDE.md`、`PLAN.md`、`docs/` 放進 repo，第一個 commit
+- [x] 安裝 JDK 25（建議用 SDKMAN 或 Temurin）
+- [x] 安裝 Docker Desktop、Git、VS Code（Extension Pack for Java、Spring Boot Extension Pack）
+- [x] 建立 GitHub repo `bonus-system`
+- [x] 把 `CLAUDE.md`、`PLAN.md`、`docs/` 放進 repo，第一個 commit
 
 **完成標準**：`java -version` 顯示 25、`docker run hello-world` 成功
 **要記錄**：安裝過程踩到的坑 → troubleshooting
