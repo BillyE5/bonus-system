@@ -1,0 +1,171 @@
+# 員工獎金計算系統 — 從零到上線計畫
+
+> Java 25 · Spring Boot 4.1 · PostgreSQL · Docker · GitHub Actions · VPS
+
+## 專案目標
+1. 做出一個**可以實際上線、有網址可以展示**的 Spring Boot 後端
+2. 涵蓋企業後端的核心技能：CRUD、業務規則、權限、流程、報表、排程、測試、CI/CD、部署
+3. 全程留下紀錄（devlog、錯誤排除、技術決策），面試時能拿出來講
+
+## 系統全貌
+```
+   使用者 (Swagger UI / Postman / 之後可加前端)
+                 │ HTTPS
+                 ▼
+        ┌─────────────────┐
+        │  Caddy (反向代理) │  ← 自動申請 HTTPS 憑證
+        └────────┬────────┘
+                 ▼
+        ┌─────────────────┐       ┌──────────────┐
+        │  Spring Boot App │──────▶│  PostgreSQL  │
+        │  (Docker 容器)    │       │  (Docker 容器) │
+        └─────────────────┘       └──────────────┘
+                 ▲
+                 │ 自動部署
+        GitHub Actions ← git push
+```
+
+## 功能範圍（MVP）
+| 模組 | 功能 |
+|---|---|
+| 組織 | 部門、員工、職級 CRUD |
+| 獎金規則 | 規則設定（績效等級 × 職級係數 × 基數）、規則版本 |
+| 獎金計算 | 依期間批次計算、計算明細可追溯 |
+| 審核流程 | 草稿 → 主管審核 → HR 核准 → 發放（狀態機） |
+| 權限 | JWT 登入；角色：EMPLOYEE / MANAGER / HR / ADMIN |
+| 報表 | 匯出 Excel（Apache POI） |
+| 排程 | 每月自動產生當期獎金草稿（`@Scheduled`） |
+
+---
+
+## Phase 0｜環境準備（約 0.5 天）
+- [ ] 安裝 JDK 25（建議用 SDKMAN 或 Temurin）
+- [ ] 安裝 Docker Desktop、Git、IntelliJ IDEA Community
+- [ ] 建立 GitHub repo `bonus-system`
+- [ ] 把 `CLAUDE.md`、`PLAN.md`、`docs/` 放進 repo，第一個 commit
+
+**完成標準**：`java -version` 顯示 25、`docker run hello-world` 成功
+**要記錄**：安裝過程踩到的坑 → troubleshooting
+
+## Phase 1｜專案骨架（約 1 天）
+- [ ] start.spring.io 產生專案：Web、Data JPA、Validation、PostgreSQL Driver、Flyway、Actuator、Lombok（可選）
+- [ ] 設定 `application.yml`，分 `dev` / `prod` profile
+- [ ] 寫 `docker-compose.yml`，先只放 PostgreSQL
+- [ ] 一支 `GET /api/health` 回傳 OK
+- [ ] 加入 springdoc-openapi，開得了 Swagger UI
+
+**完成標準**：`./mvnw spring-boot:run` 成功連上 Docker 裡的 DB，Swagger 打得開
+**學習重點**：Spring Boot 自動設定、profile、依賴注入（IoC）是什麼
+**ADR**：0001-選擇-PostgreSQL、0002-選擇-Maven
+**Tag**：`v0.1-skeleton`
+
+## Phase 2｜資料庫設計與遷移（約 1 天）
+- [ ] 畫 ER 圖（部門、員工、職級、獎金規則、獎金期間、獎金單、審核紀錄）
+- [ ] 用 Flyway 寫 `V1__init_schema.sql`
+- [ ] 建 JPA Entity，對應關聯（`@ManyToOne`、`@OneToMany`）
+
+**完成標準**：啟動時 Flyway 自動建表，`flyway_schema_history` 有紀錄
+**學習重點**：為什麼要用 migration 工具（對照 Odoo 的 module upgrade）、正規化、索引
+**Tag**：`v0.2-schema`
+
+## Phase 3｜組織模組 CRUD（約 2 天）
+- [ ] 分層：Controller → Service → Repository，加上 DTO
+- [ ] 部門、員工、職級的 CRUD API
+- [ ] 輸入驗證（`@Valid`）、統一錯誤回應（`@RestControllerAdvice`）
+- [ ] 分頁與查詢（`Pageable`）
+- [ ] 第一批測試：Service 單元測試 + Testcontainers 整合測試
+
+**完成標準**：Swagger 上可完整新增/查詢/修改/刪除，`./mvnw verify` 全綠
+**學習重點**：為什麼要分層、DTO 和 Entity 為什麼要分開、HTTP 狀態碼
+**Tag**：`v0.3-org-crud`
+
+## Phase 4｜獎金規則與計算（約 3 天）⭐ 核心
+- [ ] 規則 Entity：績效等級（A/B/C/D）、職級係數、獎金基數、生效期間
+- [ ] **自己寫**計算邏輯：`獎金 = 基數 × 職級係數 × 績效係數`（可擴充）
+- [ ] 計算結果保留明細（用了哪一版規則、每個係數）
+- [ ] 金額一律用 `BigDecimal`
+- [ ] 計算邏輯寫完整單元測試（邊界值、規則不存在、期間重疊）
+
+**完成標準**：給一個期間，能批次算出全部員工獎金，明細可查
+**學習重點**：Strategy Pattern、`BigDecimal` 為什麼不能用 double、`@Transactional`
+**ADR**：0003-獎金規則版本化設計
+**Tag**：`v0.4-bonus-calc`
+
+## Phase 5｜安全與權限（約 2 天）
+- [ ] Spring Security + JWT 登入（`POST /api/auth/login`）
+- [ ] 密碼用 BCrypt
+- [ ] 角色權限：員工只能看自己、主管看部門、HR 看全部
+- [ ] 方法層級權限（`@PreAuthorize`）
+
+**完成標準**：沒帶 token 回 401、權限不足回 403，有測試覆蓋
+**學習重點**：認證 vs 授權、JWT 結構、Security Filter Chain（要畫圖）
+**ADR**：0004-JWT-vs-Session
+**Tag**：`v0.5-security`
+
+## Phase 6｜審核流程（約 2 天）
+- [ ] 狀態機：`DRAFT → SUBMITTED → MANAGER_APPROVED → HR_APPROVED → PAID`（可退回 `REJECTED`）
+- [ ] 非法的狀態轉換要擋（例如 DRAFT 不能直接 PAID）
+- [ ] 每次狀態變更寫審核紀錄（誰、何時、意見）
+
+**完成標準**：完整跑完一張獎金單的生命週期，紀錄可查
+**學習重點**：狀態機設計、樂觀鎖（`@Version`）防止同時審核
+**Tag**：`v0.6-workflow`
+
+## Phase 7｜報表與排程（約 1.5 天）
+- [ ] 匯出某期間獎金 Excel（Apache POI）
+- [ ] `@Scheduled` 每月 1 號自動產生上月獎金草稿
+- [ ] 排程執行紀錄寫入 log
+
+**完成標準**：下載得到正確 Excel；手動觸發排程能產生草稿
+**Tag**：`v0.7-report-schedule`
+
+## Phase 8｜容器化（約 1 天）
+- [ ] 寫多階段 Dockerfile（build stage + 精簡 runtime stage）
+- [ ] `docker-compose.yml` 加入 app，用 `.env` 管理密碼
+- [ ] Actuator health check 接到 compose `healthcheck`
+
+**完成標準**：乾淨的機器上 `docker compose up -d --build` 一行跑起整套系統
+**學習重點**：image vs container、多階段建置為什麼讓 image 變小
+**要記錄**：寫入 `docs/deployment.md` 的「本機 Docker 部署」章節
+**Tag**：`v0.8-docker`
+
+## Phase 9｜CI/CD（約 1 天）
+- [ ] GitHub Actions：push / PR 時跑 `./mvnw verify`
+- [ ] main 分支通過後建 image 推到 GHCR
+- [ ] 加 README badge（build 狀態）
+
+**完成標準**：PR 上看得到綠勾勾；GHCR 上有 image
+**要記錄**：deployment.md「CI/CD 流程」章節
+**Tag**：`v0.9-ci`
+
+## Phase 10｜上線部署（約 1.5 天）
+- [ ] 租 VPS（Hetzner / Linode / GCP 免費額度），設定 SSH 金鑰、防火牆（ufw）
+- [ ] 安裝 Docker，用 compose 從 GHCR 拉 image 啟動
+- [ ] Caddy 反向代理 + 自動 HTTPS（需要一個網域，可用免費子網域）
+- [ ] GitHub Actions 加 deploy job：SSH 到 VPS 執行 `docker compose pull && up -d`
+- [ ] DB 每日備份（`pg_dump` + cron）
+
+**完成標準**：`https://你的網域/swagger-ui.html` 公開可用，push 後自動更新
+**要記錄**：deployment.md「VPS 部署」完整步驟（從空機器開始）
+**Tag**：`v1.0-release` 🎉
+
+## Phase 11｜收尾與作品集包裝（約 1 天）
+- [ ] README：專案介紹、架構圖、技術棧、線上 Demo 連結、測試帳號、截圖
+- [ ] 整理 `docs/troubleshooting.md`，挑 3–5 個最有代表性的問題
+- [ ] 寫一篇「從零到上線」心得（可放 GitHub 或部落格）
+- [ ] 準備面試講稿（見下方）
+
+---
+
+## 面試時怎麼講這個專案（完成後填）
+- **一句話介紹**：
+- **架構與技術選擇**（引用 ADR）：
+- **最難的問題與解法**（引用 troubleshooting 編號）：
+- **如果重做會怎麼改**：
+- **和 Odoo 開發的差異心得**：
+
+## 之後可以加的（v2）
+- 前端（Vue / React）或 Thymeleaf 簡易後台
+- Redis 快取、Spring Batch 處理大量計算
+- 監控：Prometheus + Grafana
+- 多租戶（多公司）

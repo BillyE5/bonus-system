@@ -1,0 +1,27 @@
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 機密：.env 不進 git，只提交 .env.example
+.env
+*.pem
+*.key
+
+# Logs / 暫存
+*.log
+logs/
+
+# Claude Code 本機設定
+.claude/settings.local.json
