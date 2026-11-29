@@ -55,7 +55,7 @@
 - [x] 步驟 2：Dev Container（JDK 25），VS Code 可「Reopen in Container」
 - [x] 步驟 3：start.spring.io 產生專案（Web、Data JPA、Validation、PostgreSQL Driver、Flyway、Actuator、Testcontainers），`application.yml` 分 `dev` / `prod` profile
 - [x] 步驟 4：**自己寫** `GET /api/health` 回傳 OK
-- [ ] 步驟 5：加入 springdoc-openapi，開得了 Swagger UI
+- [x] 步驟 5：加入 springdoc-openapi，開得了 Swagger UI
 
 **完成標準**：在開發容器內 `./mvnw spring-boot:run` 成功連上 DB，Swagger 打得開
 **學習重點**：image / container / port、Dev Container、Spring Boot 自動設定、profile、依賴注入（IoC）是什麼
