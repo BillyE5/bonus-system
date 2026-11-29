@@ -1,15 +1,21 @@
 # 員工獎金計算系統 — 從零到上線計畫
 
-> Java 25 · Spring Boot 4.1 · PostgreSQL · Docker · GitHub Actions · VPS
+> Java 25 · Spring Boot 4.1 · Vue 3 · PostgreSQL · Docker · GitHub Actions · VPS
+
+## 進行順序：最小版優先
+```
+主線   0 → 1 → 2 → 3 → 4 → 4.5（Vue 3）🏁 最小版 → 5 → 8 → 9 → 11
+暫緩   6 審核流程、7 報表與排程、10 上線部署（內容保留在後面，有時間再做）
+```
 
 ## 專案目標
-1. 做出一個**可以實際上線、有網址可以展示**的 Spring Boot 後端
-2. 涵蓋企業後端的核心技能：CRUD、業務規則、權限、流程、報表、排程、測試、CI/CD、部署
+1. 做出一個**用 Docker 一行就能跑起、可以展示**的系統（Spring Boot 後端 + Vue 3 前端）
+2. 涵蓋企業後端的核心技能：CRUD、業務規則、交易與併發、權限、測試、容器化、CI
 3. 全程留下紀錄（devlog、錯誤排除、技術決策），面試時能拿出來講
 
-## 系統全貌
+## 系統全貌（HTTPS 與自動部署屬於暫緩的 Phase 10）
 ```
-   使用者 (Swagger UI / Postman / 之後可加前端)
+   使用者 (Vue 3 前端 / Swagger UI)
                  │ HTTPS
                  ▼
         ┌─────────────────┐
@@ -25,16 +31,16 @@
         GitHub Actions ← git push
 ```
 
-## 功能範圍（MVP）
+## 功能範圍
 | 模組 | 功能 |
 |---|---|
 | 組織 | 部門、員工、職級 CRUD |
 | 獎金規則 | 規則設定（績效等級 × 職級係數 × 基數）、規則版本 |
 | 獎金計算 | 依期間批次計算、計算明細可追溯 |
-| 審核流程 | 草稿 → 主管審核 → HR 核准 → 發放（狀態機） |
+| 審核流程（暫緩） | 草稿 → 主管審核 → HR 核准 → 發放（狀態機） |
 | 權限 | JWT 登入；角色：EMPLOYEE / MANAGER / HR / ADMIN |
-| 報表 | 匯出 Excel（Apache POI） |
-| 排程 | 每月自動產生當期獎金草稿（`@Scheduled`） |
+| 報表（暫緩） | 匯出 Excel（Apache POI） |
+| 排程（暫緩） | 每月自動產生當期獎金草稿（`@Scheduled`） |
 
 ---
 
@@ -87,15 +93,30 @@
 - [ ] **自己寫**計算邏輯：`獎金 = 基數 × 職級係數 × 績效係數`（可擴充）
 - [ ] 計算結果保留明細（用了哪一版規則、每個係數）
 - [ ] 金額一律用 `BigDecimal`
+- [ ] 獎金單加樂觀鎖（`@Version`）：同時修改時回 409，寫一個測試驗證（約半天）
 - [ ] 計算邏輯寫完整單元測試（邊界值、規則不存在、期間重疊）
 
 **完成標準**：給一個期間，能批次算出全部員工獎金，明細可查
-**學習重點**：Strategy Pattern、`BigDecimal` 為什麼不能用 double、`@Transactional`
+**學習重點**：Strategy Pattern、`BigDecimal` 為什麼不能用 double、`@Transactional`、樂觀鎖 vs 悲觀鎖
 **ADR**：0003-獎金規則版本化設計
 **Tag**：`v0.4-bonus-calc`
 
+## Phase 4.5｜Vue 3 前端（約 2–4 天）🏁 最小版完成
+- [ ] Dev Container 加入 Node.js LTS
+- [ ] 建立 Vue 3 專案（Vite），放在 `frontend/`
+- [ ] 開發時用 Vite proxy 把 `/api` 轉給 Spring Boot
+- [ ] 三個頁面：員工列表、執行獎金計算、獎金結果與明細
+- [ ] 處理載入中與 API 錯誤訊息
+
+**完成標準**：在瀏覽器選一個期間、執行計算、看得到每位員工的獎金明細
+**學習重點**：前後端分離、元件、呼叫 API、為什麼會有 CORS
+**Tag**：`v0.4.5-frontend`
+
+> 最小版沒有登入功能，只在本機使用；公開上線前要先完成 Phase 5。
+
 ## Phase 5｜安全與權限（約 2 天）
 - [ ] Spring Security + JWT 登入（`POST /api/auth/login`）
+- [ ] 前端登入頁，呼叫 API 時帶 token
 - [ ] 密碼用 BCrypt
 - [ ] 角色權限：員工只能看自己、主管看部門、HR 看全部
 - [ ] 方法層級權限（`@PreAuthorize`）
@@ -105,26 +126,10 @@
 **ADR**：0004-JWT-vs-Session
 **Tag**：`v0.5-security`
 
-## Phase 6｜審核流程（約 2 天）
-- [ ] 狀態機：`DRAFT → SUBMITTED → MANAGER_APPROVED → HR_APPROVED → PAID`（可退回 `REJECTED`）
-- [ ] 非法的狀態轉換要擋（例如 DRAFT 不能直接 PAID）
-- [ ] 每次狀態變更寫審核紀錄（誰、何時、意見）
-
-**完成標準**：完整跑完一張獎金單的生命週期，紀錄可查
-**學習重點**：狀態機設計、樂觀鎖（`@Version`）防止同時審核
-**Tag**：`v0.6-workflow`
-
-## Phase 7｜報表與排程（約 1.5 天）
-- [ ] 匯出某期間獎金 Excel（Apache POI）
-- [ ] `@Scheduled` 每月 1 號自動產生上月獎金草稿
-- [ ] 排程執行紀錄寫入 log
-
-**完成標準**：下載得到正確 Excel；手動觸發排程能產生草稿
-**Tag**：`v0.7-report-schedule`
-
 ## Phase 8｜容器化（約 1 天）
 - [ ] 寫多階段 Dockerfile（build stage + 精簡 runtime stage）
 - [ ] `docker-compose.yml` 加入 app，用 `.env` 管理密碼
+- [ ] 前端 `npm run build` 的靜態檔由 Caddy 提供（本機用 HTTP），`/api` 轉給 app
 - [ ] Actuator health check 接到 compose `healthcheck`
 
 **完成標準**：乾淨的機器上 `docker compose up -d --build` 一行跑起整套系統
@@ -134,12 +139,29 @@
 
 ## Phase 9｜CI/CD（約 1 天）
 - [ ] GitHub Actions：push / PR 時跑 `./mvnw verify`
-- [ ] main 分支通過後建 image 推到 GHCR
 - [ ] 加 README badge（build 狀態）
 
-**完成標準**：PR 上看得到綠勾勾；GHCR 上有 image
+**完成標準**：PR 上看得到綠勾勾
 **要記錄**：deployment.md「CI/CD 流程」章節
 **Tag**：`v0.9-ci`
+
+## Phase 11｜收尾（約 0.5 天）
+- [ ] README：專案介紹、架構圖、技術棧、啟動方式、測試帳號、截圖
+
+**Tag**：`v1.0-release` 🎉
+
+---
+
+## 暫緩（有時間再做，建議順序：6 → 10 → 7）
+
+## Phase 6｜審核流程（約 2 天）
+- [ ] 狀態機：`DRAFT → SUBMITTED → MANAGER_APPROVED → HR_APPROVED → PAID`（可退回 `REJECTED`）
+- [ ] 非法的狀態轉換要擋（例如 DRAFT 不能直接 PAID）
+- [ ] 每次狀態變更寫審核紀錄（誰、何時、意見）
+
+**完成標準**：完整跑完一張獎金單的生命週期，紀錄可查
+**學習重點**：狀態機設計（樂觀鎖已移到 Phase 4）
+**Tag**：`v0.6-workflow`
 
 ## Phase 10｜上線部署（約 1.5 天）
 - [ ] 租 VPS（Hetzner / Linode / GCP 免費額度），設定 SSH 金鑰、防火牆（ufw）
@@ -150,12 +172,20 @@
 
 **完成標準**：`https://你的網域/swagger-ui.html` 公開可用，push 後自動更新
 **要記錄**：deployment.md「VPS 部署」完整步驟（從空機器開始）
-**Tag**：`v1.0-release` 🎉
+**Tag**：`v1.1-deploy`
 
-## Phase 11｜收尾與作品集包裝（約 1 天）
-- [ ] README：專案介紹、架構圖、技術棧、線上 Demo 連結、測試帳號、截圖
+## Phase 7｜報表與排程（約 1.5 天）
+- [ ] 匯出某期間獎金 Excel（Apache POI）
+- [ ] `@Scheduled` 每月 1 號自動產生上月獎金草稿
+- [ ] 排程執行紀錄寫入 log
+
+**完成標準**：下載得到正確 Excel；手動觸發排程能產生草稿
+**Tag**：`v0.7-report-schedule`
+
+## 其他暫緩項目
+- [ ] CI：main 分支通過後建 image 推到 GHCR
 - [ ] 整理 `docs/troubleshooting.md`，挑 3–5 個最有代表性的問題
-- [ ] 寫一篇「從零到上線」心得（可放 GitHub 或部落格）
+- [ ] 寫一篇「從零到上線」心得
 - [ ] 準備面試講稿（見下方）
 
 ---
@@ -168,7 +198,6 @@
 - **和 Odoo 開發的差異心得**：
 
 ## 之後可以加的（v2）
-- 前端（Vue / React）或 Thymeleaf 簡易後台
 - Redis 快取、Spring Batch 處理大量計算
 - 監控：Prometheus + Grafana
 - 多租戶（多公司）

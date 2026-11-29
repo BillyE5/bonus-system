@@ -9,6 +9,7 @@
 - Spring Boot 4.1.x、Maven
 - PostgreSQL 17 + Flyway
 - Spring Data JPA、Validation、Security（JWT）、Actuator
+- 前端：Vue 3 + Vite
 - 測試：JUnit 5 + Testcontainers
 - 部署：Docker / Docker Compose、GitHub Actions、VPS + Caddy（HTTPS）
 
