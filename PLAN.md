@@ -51,10 +51,10 @@
 目標：整個開發環境都在 Docker 裡，換電腦（Windows / macOS）只需要 Git + Docker + VS Code。
 每一步做完先驗收、看懂了才做下一步。
 
-- [V] 步驟 1：`docker-compose.yml` 放 PostgreSQL，密碼用 `.env` 管理
-- [v] 步驟 2：Dev Container（JDK 25），VS Code 可「Reopen in Container」
-- [v] 步驟 3：start.spring.io 產生專案（Web、Data JPA、Validation、PostgreSQL Driver、Flyway、Actuator、Testcontainers），`application.yml` 分 `dev` / `prod` profile
-- [ ] 步驟 4：**自己寫** `GET /api/health` 回傳 OK
+- [x] 步驟 1：`docker-compose.yml` 放 PostgreSQL，密碼用 `.env` 管理
+- [x] 步驟 2：Dev Container（JDK 25），VS Code 可「Reopen in Container」
+- [x] 步驟 3：start.spring.io 產生專案（Web、Data JPA、Validation、PostgreSQL Driver、Flyway、Actuator、Testcontainers），`application.yml` 分 `dev` / `prod` profile
+- [x] 步驟 4：**自己寫** `GET /api/health` 回傳 OK
 - [ ] 步驟 5：加入 springdoc-openapi，開得了 Swagger UI
 
 **完成標準**：在開發容器內 `./mvnw spring-boot:run` 成功連上 DB，Swagger 打得開
