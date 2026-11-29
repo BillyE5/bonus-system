@@ -3,6 +3,14 @@
   "dockerComposeFile": ["../docker-compose.yml", "docker-compose.dev.yml"],
   "service": "dev",
   "workspaceFolder": "/workspaces/bonus-system",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "moby": false
+    }
+  },
+  "containerEnv": {
+    "TESTCONTAINERS_HOST_OVERRIDE": "host.docker.internal"
+  },
   "customizations": {
     "vscode": {
       "extensions": ["vscjava.vscode-java-pack", "vmware.vscode-boot-dev-pack"]

@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: bonus-system
+  profiles:
+    default: dev          # 沒指定 profile 時用 dev
+  jpa:
+    open-in-view: false   # 資料庫查詢限制在 Service 層完成
+    hibernate:
+      ddl-auto: validate  # Hibernate 只檢查表結構，建表交給 Flyway

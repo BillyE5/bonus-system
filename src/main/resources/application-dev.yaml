@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://db:5432/bonus}
+    username: ${DB_USER:bonus}
+    password: ${DB_PASSWORD:local_dev_only}
+  jpa:
+    show-sql: true        # 開發時印出 SQL
