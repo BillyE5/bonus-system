@@ -6,6 +6,8 @@
 | # | 日期 | Phase | 標題 | 分類 |
 |---|---|---|---|---|
 | 001 | 2026-11-29 | 1 | 啟動失敗：資料庫主機名稱的佔位字沒有替換 | DB / Docker |
+| 002 | 2026-11-29 | 1 | `./mvnw verify` 失敗：Unable to create test class | 建置 |
+| 003 | 2026-11-29 | 1 | 按 Ctrl+Z 後 8080 一直被占用 | 環境 |
 
 分類參考：環境、建置、DB、JPA、Security、Docker、CI/CD、部署、網路
 
@@ -34,6 +36,55 @@
 - **學到什麼 / 下次怎麼避免**：
   - 讀 Java 的錯誤要看**最下面的 `Caused by`**
   - 容器之間用 compose 的**服務名稱**（`db`）連線。容器名稱（`bonus-system-db-1`）也連得到，但它會隨專案名稱和編號改變
+- **參考資料**：無
+
+---
+
+## #002 `./mvnw verify` 失敗：Unable to create test class
+
+- **日期 / Phase**：2026-11-29 / Phase 1
+- **錯誤訊息**
+  ```
+  Unable to create test class 'com.billye5.bonus.TestBonusSystemApplication'
+  Caused by: java.lang.ClassNotFoundException: com.billye5.bonus.TestBonusSystemApplication
+  Tests run: 0, Failures: 0, Errors: 0, Skipped: 0
+  ```
+- **情境**：重建開發容器後，在容器內執行 `./mvnw verify`
+- **排查過程**：
+  1. `Tests run: 0`，代表還沒跑到任何測試
+  2. 查看 `target/surefire-reports` 的 dump 檔，原因是找不到類別
+  3. 原始碼和 `.class` 檔都存在，`.class` 的寫入時間和錯誤發生時間幾乎相同
+- **根本原因**（依時間點推測，未直接證實）：容器剛重建，VS Code 的 Java extension 正在自動編譯，和 Maven 同時讀寫 `target/`
+- **解法**：等 Java extension 載入完成後，清掉舊的編譯結果重跑
+  ```bash
+  ./mvnw clean verify
+  ```
+- **學到什麼 / 下次怎麼避免**：
+  - commit 前用 `clean verify`
+  - 重建容器後先等 `Java: Ready` 再執行 Maven
+  - 更詳細的錯誤在 `target/surefire-reports`
+- **參考資料**：無
+
+---
+
+## #003 按 Ctrl+Z 後 8080 一直被占用
+
+- **日期 / Phase**：2026-11-29 / Phase 1
+- **錯誤訊息**：（原文未保留）現象是 port 8080 被占用
+- **情境**：想停止 `./mvnw spring-boot:run`，按成 `Ctrl+Z`
+- **排查過程**：
+  1. 確認剛才按的是 `Ctrl+Z`，不是 `Ctrl+C`
+- **根本原因**：`Ctrl+Z` 只是暫停程序，程序仍存在並占用 8080
+- **解法**：在原本的終端機把程序叫回前景，再結束
+  ```bash
+  fg          # 之後按 Ctrl+C
+  ```
+  終端機已關閉時，找出程序編號後強制結束
+  ```bash
+  ss -ltnp | grep 8080
+  kill -9 <pid>
+  ```
+- **學到什麼 / 下次怎麼避免**：停止程式用 `Ctrl+C`
 - **參考資料**：無
 
 ---
