@@ -1,0 +1,9 @@
+services:
+  dev:
+    image: mcr.microsoft.com/devcontainers/java:3-25-trixie   # 內含 JDK 25 的 Linux
+    volumes:
+      - .:/workspaces/bonus-system    # 把專案資料夾掛進容器
+    command: sleep infinity           # 讓容器一直開著，等你進去工作
+    depends_on:
+      db:
+        condition: service_healthy    # db 準備好才啟動

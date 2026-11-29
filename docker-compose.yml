@@ -1,0 +1,26 @@
+# 專案名稱：Docker Desktop 會用這個名字把本專案的容器分成一組
+name: bonus-system
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      # ${...} 的值從同一層的 .env 讀取
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      # "本機:容器"；綁 127.0.0.1 表示只有這台電腦連得到
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # 資料存在 volume，容器刪掉重建資料還在
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # 定期確認資料庫能不能接受連線
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:

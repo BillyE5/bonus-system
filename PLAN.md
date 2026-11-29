@@ -48,14 +48,17 @@
 **要記錄**：安裝過程踩到的坑 → troubleshooting
 
 ## Phase 1｜專案骨架（約 1 天）
-- [ ] start.spring.io 產生專案：Web、Data JPA、Validation、PostgreSQL Driver、Flyway、Actuator、Lombok（可選）
-- [ ] 設定 `application.yml`，分 `dev` / `prod` profile
-- [ ] 寫 `docker-compose.yml`，先只放 PostgreSQL
-- [ ] 一支 `GET /api/health` 回傳 OK
-- [ ] 加入 springdoc-openapi，開得了 Swagger UI
+目標：整個開發環境都在 Docker 裡，換電腦（Windows / macOS）只需要 Git + Docker + VS Code。
+每一步做完先驗收、看懂了才做下一步。
 
-**完成標準**：`./mvnw spring-boot:run` 成功連上 Docker 裡的 DB，Swagger 打得開
-**學習重點**：Spring Boot 自動設定、profile、依賴注入（IoC）是什麼
+- [ ] 步驟 1：`docker-compose.yml` 放 PostgreSQL，密碼用 `.env` 管理
+- [ ] 步驟 2：Dev Container（JDK 25），VS Code 可「Reopen in Container」
+- [ ] 步驟 3：start.spring.io 產生專案（Web、Data JPA、Validation、PostgreSQL Driver、Flyway、Actuator、Testcontainers），`application.yml` 分 `dev` / `prod` profile
+- [ ] 步驟 4：**自己寫** `GET /api/health` 回傳 OK
+- [ ] 步驟 5：加入 springdoc-openapi，開得了 Swagger UI
+
+**完成標準**：在開發容器內 `./mvnw spring-boot:run` 成功連上 DB，Swagger 打得開
+**學習重點**：image / container / port、Dev Container、Spring Boot 自動設定、profile、依賴注入（IoC）是什麼
 **ADR**：0001-選擇-PostgreSQL、0002-選擇-Maven
 **Tag**：`v0.1-skeleton`
 
