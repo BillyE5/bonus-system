@@ -7,3 +7,6 @@ spring:
     open-in-view: false   # 資料庫查詢限制在 Service 層完成
     hibernate:
       ddl-auto: validate  # Hibernate 只檢查表結構，建表交給 Flyway
+  mvc:
+    problemdetails:
+      enabled: true
