@@ -71,7 +71,7 @@
 ## Phase 2｜資料庫設計與遷移（約 1 天）
 - [x] 畫 ER 圖（部門、員工、職級、獎金規則、獎金期間、獎金單；審核紀錄隨 Phase 6 暫緩）
 - [x] 用 Flyway 寫 `V1__init_schema.sql`
-- [ ] 建 JPA Entity，對應關聯（`@ManyToOne`、`@OneToMany`）
+- [x] 建 JPA Entity，對應關聯（`@ManyToOne`、`@OneToMany`）
 
 **完成標準**：啟動時 Flyway 自動建表，`flyway_schema_history` 有紀錄
 **學習重點**：為什麼要用 migration 工具（對照 Odoo 的 module upgrade）、正規化、索引
