@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
 
+import com.billye5.bonus.common.DuplicateNameException;
+
 @Service
 public class DepartmentService {
     private final DepartmentRepository departmentRepository;
@@ -22,7 +24,7 @@ public class DepartmentService {
     @Transactional
     public Department create(String name) {
         if (departmentRepository.existsByName(name)) {
-            throw new IllegalArgumentException("部門名稱已存在");
+            throw new DuplicateNameException("部門名稱已存在");
         }
         return departmentRepository.save(new Department(name));
     }
