@@ -19,4 +19,8 @@ public class Department {
     public Department(String name) {
         this.name = name;
     }
+
+    public void rename(String name) {        // 不開 setter，用有意義的方法名修改
+        this.name = name;
+    }
 }
