@@ -103,7 +103,7 @@
 
 **完成標準**：給一個期間，能批次算出全部員工獎金，明細可查
 **學習重點**：Strategy Pattern、`BigDecimal` 為什麼不能用 double、`@Transactional`、樂觀鎖 vs 悲觀鎖
-**ADR**：0003-獎金規則版本化設計
+**ADR**：0004-獎金規則版本化設計（0003 已用於 package 結構）
 **Tag**：`v0.4-bonus-calc`
 
 ## Phase 4.5｜Vue 3 前端（約 2–4 天）🏁 最小版完成
@@ -128,7 +128,7 @@
 
 **完成標準**：沒帶 token 回 401、權限不足回 403，有測試覆蓋
 **學習重點**：認證 vs 授權、JWT 結構、Security Filter Chain（要畫圖）
-**ADR**：0004-JWT-vs-Session
+**ADR**：0005-JWT-vs-Session
 **Tag**：`v0.5-security`
 
 ## Phase 8｜容器化（約 1 天）
