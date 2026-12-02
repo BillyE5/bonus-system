@@ -1,0 +1,7 @@
+# 測試專用 profile（@ActiveProfiles("test")）
+# 不載入 db/dev-seed：測試要自己準備資料，結果才不會被假資料影響
+spring:
+  flyway:
+    locations: classpath:db/migration
+  jpa:
+    show-sql: false

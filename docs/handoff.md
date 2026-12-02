@@ -21,12 +21,12 @@
 - 錯誤回應：400（含 `errors`、JSON 格式錯誤）、404、409（重複、被引用、狀態不允許、DB 約束安全網）
 - dev 測試資料：`db/dev-seed/R__dev_seed.sql`，只有 dev profile 載入
 - 刪除 `/api/health`，改用 `/actuator/health`
+- 索引 `V2__add_indexes.sql`（已驗收）
 - `GET /api/employees` 改成分頁＋條件查詢（departmentId、status、keyword；排序白名單；每頁上限 100），已驗收
 
 尚未完成（依序）
-1. 驗收索引 `V2__add_indexes.sql`（**下一步**）
-2. 測試只寫重點（目前只有 `contextLoads`）；整合測試要排除 dev 測試資料；含 race condition 安全網的題目
-3. 勾 `PLAN.md`、tag `v0.3-org-crud`、合併 `main`、2–3 題小測驗
+1. 驗收測試：`./mvnw clean verify` 全綠（**下一步**；測試已寫，test profile 不載入 dev-seed）
+2. 勾 `PLAN.md`、tag `v0.3-org-crud`、合併 `main`、2–3 題小測驗（其中一題：用測試驗證 race condition 安全網回 409）
 
 ## 合作方式
 - 繁體中文，先講結論；多用圖表
