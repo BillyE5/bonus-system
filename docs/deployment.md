@@ -38,8 +38,7 @@ cp .env.example .env
 ⑤ 驗證
 | 網址 | 預期 |
 |---|---|
-| http://localhost:8080/api/health | `{"status":"OK"}` |
-| http://localhost:8080/actuator/health | `status` 為 `UP` |
+| http://localhost:8080/actuator/health | `status` 為 `UP`（會實際檢查資料庫連線） |
 | http://localhost:8080/swagger-ui.html | Swagger UI 頁面 |
 
 ⑥ 跑測試（先停掉程式；Testcontainers 會建立臨時資料庫）

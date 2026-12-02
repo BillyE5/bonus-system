@@ -1,15 +1,11 @@
 package com.billye5.bonus;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
-class BonusSystemApplicationTests {
+class BonusSystemApplicationTests extends AbstractIntegrationTest {
 
 	@Test
-	void contextLoads() {
+	void contextLoads() {          // Spring 能完整啟動、Flyway 能建表、Entity 與表結構一致（ddl-auto: validate）
 	}
 
 }

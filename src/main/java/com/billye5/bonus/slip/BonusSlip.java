@@ -1,7 +1,7 @@
 package com.billye5.bonus.slip;
 
-import com.billye5.bonus.organization.Employee;
-import com.billye5.bonus.organization.JobGrade;
+import com.billye5.bonus.organization.entity.Employee;
+import com.billye5.bonus.organization.entity.JobGrade;
 import com.billye5.bonus.performance.PerformanceGrade;
 import com.billye5.bonus.period.BonusPeriod;
 import com.billye5.bonus.rule.BonusRule;

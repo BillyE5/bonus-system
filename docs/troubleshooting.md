@@ -8,6 +8,9 @@
 | 001 | 2026-11-29 | 1 | 啟動失敗：資料庫主機名稱的佔位字沒有替換 | DB / Docker |
 | 002 | 2026-11-29 | 1 | `./mvnw verify` 失敗：Unable to create test class | 建置 |
 | 003 | 2026-11-29 | 1 | 按 Ctrl+Z 後 8080 一直被占用 | 環境 |
+| 004 | 2026-12-01 | 3 | 容器內的資料庫插件用 127.0.0.1 連不上 PostgreSQL | Docker / 網路 |
+| 005 | 2026-12-02 | 3 | 啟動失敗：No property 'findAllEmployee' found | JPA |
+| 006 | 2026-12-02 | 3 | 查詢失敗：operator does not exist: character varying ~~ bytea | JPA / DB |
 
 分類參考：環境、建置、DB、JPA、Security、Docker、CI/CD、部署、網路
 
@@ -85,6 +88,66 @@
   kill -9 <pid>
   ```
 - **學到什麼 / 下次怎麼避免**：停止程式用 `Ctrl+C`
+- **參考資料**：無
+
+---
+## #004 容器內的資料庫插件用 127.0.0.1 連不上 PostgreSQL
+
+- **日期 / Phase**：2026-12-01 / Phase 3
+- **錯誤訊息**：（原文未保留）現象是 VS Code 資料庫插件連線失敗
+- **情境**：在 Dev Container 的 VS Code 裡用資料庫插件查資料，Host 填 `127.0.0.1`、Port `5432`
+- **排查過程**：
+  1. 程式本身連得到資料庫，代表資料庫容器正常
+  2. 比較兩邊的設定：程式用 `db`，插件用 `127.0.0.1`
+- **根本原因**：插件在開發容器裡執行，`127.0.0.1` 指的是開發容器自己，那裡沒有資料庫
+- **解法**：Host 改成 compose 的服務名稱 `db`，Database 填 `bonus`
+- **學到什麼 / 下次怎麼避免**：
+  - 先確認連線的程式**在哪裡執行**：容器內用 `db:5432`，Windows 上的工具用 `localhost:5432`
+- **參考資料**：無
+
+---
+## #005 啟動失敗：No property 'findAllEmployee' found
+
+- **日期 / Phase**：2026-12-02 / Phase 3
+- **錯誤訊息**
+  ```
+  No property 'findAllEmployee' found for type 'Employee'
+  ```
+- **情境**：修員工列表的 N+1，在 `EmployeeRepository` 新增 `List<EmployeeResponse> findAllEmployee();`，沒有加 `@Query`
+- **根本原因**：沒有 `@Query` 時，Spring Data 會**拆解方法名稱**產生查詢（`find` + `All` + `Employee`），把 `Employee` 當成欄位名稱去找，找不到就在啟動時報錯
+- **解法**：複雜查詢改用 `@Query` 自己寫 JPQL；回傳型別用 Entity，轉 DTO 交給 Service
+  ```java
+  @Query("SELECT e FROM Employee e JOIN FETCH e.department JOIN FETCH e.jobGrade")
+  List<Employee> findAllWithDepartmentAndJobGrade();
+  ```
+- **學到什麼 / 下次怎麼避免**：
+  - 簡單條件用方法名稱自動產生（`existsByEmployeeNo`），有 JOIN 或較複雜的用 `@Query`
+  - JPQL 寫的是 Entity 名稱與 Java 欄位名稱，不是資料表與欄位名稱
+  - 方法名稱寫錯在**啟動時**就會被發現，不會等到執行才出錯
+- **參考資料**：無
+
+---
+## #006 查詢失敗：operator does not exist: character varying ~~ bytea
+
+- **日期 / Phase**：2026-12-02 / Phase 3
+- **錯誤訊息**
+  ```
+  ERROR: operator does not exist: character varying ~~ bytea
+    Hint: No operator matches the given name and argument types. You might need to add explicit type casts.
+  ```
+- **情境**：員工分頁查詢，選填條件寫成 `(:keyword IS NULL OR e.name LIKE CONCAT('%', :keyword, '%'))`，不帶 keyword（null）呼叫就失敗
+- **排查過程**：
+  1. `~~` 是 PostgreSQL 的 `LIKE`，左邊 `character varying` 是 `e.name`，右邊 `bytea`（二進位）只可能是傳進去的參數
+  2. 同樣是 null 的 `departmentId`、`status` 沒出錯，差別在它們直接跟欄位比較，keyword 夾在 `CONCAT` 裡
+- **根本原因**：JDBC 傳 null 也要附型別。Hibernate 靠「參數跟哪個欄位比較」推斷型別；放在 `CONCAT` 裡沒有欄位可參考，又是 null 看不出值，只好用 `bytea` 傳。PostgreSQL 型別檢查嚴格，不會把 bytea 自動轉成文字，所以 `varchar LIKE bytea` 直接報錯（MySQL 會自動轉型，同樣寫法可能不會出錯）
+- **解法**：明確轉型
+  ```java
+  CONCAT('%', CAST(:keyword AS String), '%')    // SQL 變成 cast(? as varchar)
+  ```
+- **學到什麼 / 下次怎麼避免**：
+  - 「選填條件 + null 參數」在 PostgreSQL 要注意型別；參數不是直接跟欄位比較時就加 `CAST`
+  - 條件很多、組合複雜時，改用 Specification / Criteria 動態組查詢，沒填的條件根本不放進 SQL
+  - 換資料庫時，同一段 SQL 不一定能跑：PostgreSQL 嚴格、MySQL 寬鬆
 - **參考資料**：無
 
 ---
