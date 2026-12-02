@@ -9,6 +9,7 @@
 | 002 | 2026-11-29 | 1 | `./mvnw verify` 失敗：Unable to create test class | 建置 |
 | 003 | 2026-11-29 | 1 | 按 Ctrl+Z 後 8080 一直被占用 | 環境 |
 | 004 | 2026-12-01 | 3 | 容器內的資料庫插件用 127.0.0.1 連不上 PostgreSQL | Docker / 網路 |
+| 005 | 2026-12-02 | 3 | 啟動失敗：No property 'findAllEmployee' found | JPA |
 
 分類參考：環境、建置、DB、JPA、Security、Docker、CI/CD、部署、網路
 
@@ -101,6 +102,27 @@
 - **解法**：Host 改成 compose 的服務名稱 `db`，Database 填 `bonus`
 - **學到什麼 / 下次怎麼避免**：
   - 先確認連線的程式**在哪裡執行**：容器內用 `db:5432`，Windows 上的工具用 `localhost:5432`
+- **參考資料**：無
+
+---
+## #005 啟動失敗：No property 'findAllEmployee' found
+
+- **日期 / Phase**：2026-12-02 / Phase 3
+- **錯誤訊息**
+  ```
+  No property 'findAllEmployee' found for type 'Employee'
+  ```
+- **情境**：修員工列表的 N+1，在 `EmployeeRepository` 新增 `List<EmployeeResponse> findAllEmployee();`，沒有加 `@Query`
+- **根本原因**：沒有 `@Query` 時，Spring Data 會**拆解方法名稱**產生查詢（`find` + `All` + `Employee`），把 `Employee` 當成欄位名稱去找，找不到就在啟動時報錯
+- **解法**：複雜查詢改用 `@Query` 自己寫 JPQL；回傳型別用 Entity，轉 DTO 交給 Service
+  ```java
+  @Query("SELECT e FROM Employee e JOIN FETCH e.department JOIN FETCH e.jobGrade")
+  List<Employee> findAllWithDepartmentAndJobGrade();
+  ```
+- **學到什麼 / 下次怎麼避免**：
+  - 簡單條件用方法名稱自動產生（`existsByEmployeeNo`），有 JOIN 或較複雜的用 `@Query`
+  - JPQL 寫的是 Entity 名稱與 Java 欄位名稱，不是資料表與欄位名稱
+  - 方法名稱寫錯在**啟動時**就會被發現，不會等到執行才出錯
 - **參考資料**：無
 
 ---

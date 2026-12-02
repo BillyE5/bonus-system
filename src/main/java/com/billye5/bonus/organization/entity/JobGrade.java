@@ -1,4 +1,4 @@
-package com.billye5.bonus.organization;
+package com.billye5.bonus.organization.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;

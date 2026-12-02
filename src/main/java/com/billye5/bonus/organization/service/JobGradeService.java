@@ -1,4 +1,8 @@
-package com.billye5.bonus.organization;
+package com.billye5.bonus.organization.service;
+
+import com.billye5.bonus.organization.dto.JobGradeResponse;
+import com.billye5.bonus.organization.entity.JobGrade;
+import com.billye5.bonus.organization.repository.JobGradeRepository;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -26,7 +30,7 @@ public class JobGradeService {
         return JobGradeResponse.from(getById(id));
     }
 
-    JobGrade getById(Long id) {                               // 給同 package 的 EmployeeService 用
+    public JobGrade getById(Long id) {                        // 給 EmployeeService 取 Entity 用
         return jobGradeRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("找不到職級 id=" + id));
     }

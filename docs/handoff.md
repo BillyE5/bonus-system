@@ -10,24 +10,23 @@
 |---|---|
 | Phase 0、1 | ✅ tag `v0.1-skeleton` |
 | Phase 2 資料庫與 Entity | ✅ tag `v0.2-schema` |
-| Phase 3 組織模組 CRUD | 進行中，約 1/2，branch `phase/03-org-crud` |
+| Phase 3 組織模組 CRUD | 進行中，約 3/4，branch `phase/03-org-crud` |
 | `main` | 停在 Phase 2，Phase 3 完成後才合併 |
 
 ## Phase 3 明細
-已完成（`organization/`、`common/`）
-- 部門：查詢全部、查單筆、新增、修改、刪除（`DepartmentController` / `Service` / `Repository`）
-- 錯誤回應（ProblemDetail）：400 附 `errors` 欄位、404 `NotFoundException`、409 `DuplicateNameException` / `ResourceInUseException`
-- 驗證訊息自訂中文（`@NotBlank`、`@Size` 的 `message`）
-- `EmployeeRepository`（目前只有 `existsByDepartmentId`）
-- 職級：查詢全部、查單筆、新增（`/api/job-grades`）
-- `DataIntegrityViolationException` 安全網 → 409（race condition 時不會變 500）
+已完成（結構見 ADR 0003：`organization/{controller,service,repository,entity,dto}`）
+- 部門 CRUD、職級查詢與新增、員工查詢 / 新增 / 修改 / 離職（`POST /{id}/resign`）
+- 全部改回傳 Response DTO，DTO 轉換在 Service 交易內完成（`open-in-view: false`）
+- 員工列表 N+1 已修（使用者自己寫 `join fetch`，10 條 → 1 條）
+- 錯誤回應：400（含 `errors`、JSON 格式錯誤）、404、409（重複、被引用、狀態不允許、DB 約束安全網）
+- dev 測試資料：`db/dev-seed/R__dev_seed.sql`，只有 dev profile 載入
+- 刪除 `/api/health`，改用 `/actuator/health`
 
 尚未完成（依序）
-1. 員工 API + Response DTO（**下一步**；部門、職級也一起改成回傳 DTO，不再直接回傳 Entity）
-2. 分頁查詢、**使用者自己修一次 N+1**、索引（索引是 Phase 2 留下還沒講的主題）
-3. 補測：刪除有員工的部門要回 409（要等員工 API）
-4. 測試只寫重點（目前只有 `contextLoads`）；含驗證 race condition 安全網的題目
-5. 勾 `PLAN.md`、tag `v0.3-org-crud`、合併 `main`、2–3 題小測驗
+1. 驗收 package 重構（**下一步**）
+2. 分頁查詢（`Pageable`）；`join fetch` 搭配分頁要注意的事；索引（Phase 2 留下還沒講的主題）
+3. 測試只寫重點（目前只有 `contextLoads`）；整合測試要排除 dev 測試資料；含 race condition 安全網的題目
+4. 勾 `PLAN.md`、tag `v0.3-org-crud`、合併 `main`、2–3 題小測驗
 
 ## 合作方式
 - 繁體中文，先講結論；多用圖表

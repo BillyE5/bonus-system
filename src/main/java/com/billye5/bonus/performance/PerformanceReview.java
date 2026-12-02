@@ -1,6 +1,6 @@
 package com.billye5.bonus.performance;
 
-import com.billye5.bonus.organization.Employee;
+import com.billye5.bonus.organization.entity.Employee;
 import com.billye5.bonus.period.BonusPeriod;
 import jakarta.persistence.*;
 import lombok.AccessLevel;

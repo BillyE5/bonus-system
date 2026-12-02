@@ -1,4 +1,6 @@
-package com.billye5.bonus.organization;
+package com.billye5.bonus.organization.repository;
+
+import com.billye5.bonus.organization.entity.Department;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

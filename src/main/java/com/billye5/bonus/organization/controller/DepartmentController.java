@@ -1,4 +1,8 @@
-package com.billye5.bonus.organization;
+package com.billye5.bonus.organization.controller;
+
+import com.billye5.bonus.organization.dto.DepartmentRequest;
+import com.billye5.bonus.organization.dto.DepartmentResponse;
+import com.billye5.bonus.organization.service.DepartmentService;
 
 import java.util.List;
 
@@ -14,8 +18,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/api/departments")
@@ -26,11 +28,6 @@ public class DepartmentController {
     public DepartmentController(DepartmentService departmentService) {
         this.departmentService = departmentService;
     }
-
-    record DepartmentRequest(                           // 新增、修改共用的 JSON 格式
-            @NotBlank(message = "部門名稱必填")
-            @Size(max = 100, message = "部門名稱不可超過 {max} 字")   // {max} 會被換成 100
-            String name) {}
 
     @GetMapping
     public List<DepartmentResponse> findAll() {

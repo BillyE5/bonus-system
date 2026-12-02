@@ -1,6 +1,6 @@
 package com.billye5.bonus.rule;
 
-import com.billye5.bonus.organization.JobGrade;
+import com.billye5.bonus.organization.entity.JobGrade;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

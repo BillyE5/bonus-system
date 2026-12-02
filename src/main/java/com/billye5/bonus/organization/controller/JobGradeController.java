@@ -1,4 +1,8 @@
-package com.billye5.bonus.organization;
+package com.billye5.bonus.organization.controller;
+
+import com.billye5.bonus.organization.dto.JobGradeRequest;
+import com.billye5.bonus.organization.dto.JobGradeResponse;
+import com.billye5.bonus.organization.service.JobGradeService;
 
 import java.util.List;
 
@@ -12,8 +16,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/api/job-grades")                // 網址慣例：小寫、多個字用 - 連接、複數
@@ -24,11 +26,6 @@ public class JobGradeController {
     public JobGradeController(JobGradeService jobGradeService) {
         this.jobGradeService = jobGradeService;
     }
-
-    record JobGradeRequest(
-            @NotBlank(message = "職級名稱必填")
-            @Size(max = 100, message = "職級名稱不可超過 {max} 字")
-            String name) {}
 
     @GetMapping
     public List<JobGradeResponse> findAll() {

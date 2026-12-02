@@ -1,4 +1,9 @@
-package com.billye5.bonus.organization;
+package com.billye5.bonus.organization.service;
+
+import com.billye5.bonus.organization.dto.DepartmentResponse;
+import com.billye5.bonus.organization.entity.Department;
+import com.billye5.bonus.organization.repository.DepartmentRepository;
+import com.billye5.bonus.organization.repository.EmployeeRepository;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -30,7 +35,7 @@ public class DepartmentService {
         return DepartmentResponse.from(getById(id));
     }
 
-    Department getById(Long id) {                             // 不加 public：只給同 package（EmployeeService）用
+    public Department getById(Long id) {                      // 給 EmployeeService 取 Entity 用（不同 package，所以要 public）
         return departmentRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("找不到部門 id=" + id));   // Optional 沒值就丟 404
     }

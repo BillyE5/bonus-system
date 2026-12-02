@@ -1,4 +1,7 @@
-package com.billye5.bonus.organization;
+package com.billye5.bonus.organization.dto;
+
+import com.billye5.bonus.organization.entity.Employee;
+import com.billye5.bonus.organization.entity.EmployeeStatus;
 
 import java.time.LocalDate;
 
@@ -13,7 +16,7 @@ public record EmployeeResponse(                        // 回傳給前端：關�
         LocalDate hireDate,
         EmployeeStatus status) {
 
-    static EmployeeResponse from(Employee e) {
+    public static EmployeeResponse from(Employee e) {
         return new EmployeeResponse(
                 e.getId(),
                 e.getEmployeeNo(),
