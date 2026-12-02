@@ -10,7 +10,7 @@
 |---|---|
 | Phase 0、1 | ✅ tag `v0.1-skeleton` |
 | Phase 2 資料庫與 Entity | ✅ tag `v0.2-schema` |
-| Phase 3 組織模組 CRUD | 進行中，約 3/4，branch `phase/03-org-crud` |
+| Phase 3 組織模組 CRUD | 程式與測試完成，剩小測驗 → tag `v0.3-org-crud` → 合併 `main` |
 | `main` | 停在 Phase 2，Phase 3 完成後才合併 |
 
 ## Phase 3 明細
@@ -25,8 +25,9 @@
 - `GET /api/employees` 改成分頁＋條件查詢（departmentId、status、keyword；排序白名單；每頁上限 100），已驗收
 
 尚未完成（依序）
-1. 驗收測試：`./mvnw clean verify` 全綠（**下一步**；測試已寫，test profile 不載入 dev-seed）
-2. 勾 `PLAN.md`、tag `v0.3-org-crud`、合併 `main`、2–3 題小測驗（其中一題：用測試驗證 race condition 安全網回 409）
+1. Phase 3 小測驗：2 題口答 + 1 題自己寫測試（UNIQUE 是最後一道防線）（**下一步**）
+2. tag `v0.3-org-crud`、合併 `main`、push
+3. 開 `phase/04-bonus-calc`，進入 Phase 4（獎金計算邏輯由使用者自己寫）
 
 ## 合作方式
 - 繁體中文，先講結論；多用圖表

@@ -81,12 +81,13 @@
 **Tag**：`v0.2-schema`
 
 ## Phase 3｜組織模組 CRUD（約 2 天）
-- [ ] 分層：Controller → Service → Repository，加上 DTO
-- [ ] 部門、員工的 CRUD API；職級只做查詢、新增（✂️）
-- [ ] 輸入驗證（`@Valid`）、統一錯誤回應（`@RestControllerAdvice`）
-- [ ] 分頁與查詢（`Pageable`）
-- [ ] **自己修**一次 N+1（員工列表帶出部門、職級）
-- [ ] 第一批測試：Service 單元測試 + Testcontainers 整合測試，只寫重點（✂️）
+- [x] 分層：Controller → Service → Repository，加上 DTO（模組內再分層，見 ADR 0003）
+- [x] 部門、員工的 CRUD API；職級只做查詢、新增（✂️）
+- [x] 輸入驗證（`@Valid`）、統一錯誤回應（`@RestControllerAdvice`）
+- [x] 分頁與查詢（`Pageable`）
+- [x] **自己修**一次 N+1（員工列表帶出部門、職級）
+- [x] 第一批測試：Service 單元測試 + Testcontainers 整合測試，只寫重點（✂️）
+- [x] 額外：索引（`V2__add_indexes.sql`）、dev 測試資料（`R__dev_seed.sql`）
 
 **完成標準**：Swagger 上可完整新增/查詢/修改/刪除，`./mvnw verify` 全綠
 **學習重點**：為什麼要分層、DTO 和 Entity 為什麼要分開、HTTP 狀態碼
