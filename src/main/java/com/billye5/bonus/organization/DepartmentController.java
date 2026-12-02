@@ -33,23 +33,23 @@ public class DepartmentController {
             String name) {}
 
     @GetMapping
-    public List<Department> findAll() {
+    public List<DepartmentResponse> findAll() {
         return departmentService.findAll();
     }
 
     @GetMapping("/{id}")                                 // 網址上的 {id} 對到參數 id
-    public Department findById(@PathVariable Long id) {
+    public DepartmentResponse findById(@PathVariable Long id) {
         return departmentService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)          // 回 201
-    public Department create(@Valid @RequestBody DepartmentRequest request) {
+    public DepartmentResponse create(@Valid @RequestBody DepartmentRequest request) {
         return departmentService.create(request.name());
     }
 
     @PutMapping("/{id}")
-    public Department update(@PathVariable Long id, @Valid @RequestBody DepartmentRequest request) {
+    public DepartmentResponse update(@PathVariable Long id, @Valid @RequestBody DepartmentRequest request) {
         return departmentService.update(id, request.name());
     }
 

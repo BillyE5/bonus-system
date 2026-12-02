@@ -5,3 +5,5 @@ spring:
     password: ${DB_PASSWORD:local_dev_only}
   jpa:
     show-sql: true        # 開發時印出 SQL
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-seed   # dev 多載入測試資料；prod 只有 db/migration

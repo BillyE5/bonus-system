@@ -15,21 +15,27 @@ public class JobGradeService {
     }
 
     @Transactional(readOnly = true)
-    public List<JobGrade> findAll() {
-        return jobGradeRepository.findAll();
+    public List<JobGradeResponse> findAll() {
+        return jobGradeRepository.findAll().stream()
+                .map(JobGradeResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public JobGrade findById(Long id) {
+    public JobGradeResponse findById(Long id) {
+        return JobGradeResponse.from(getById(id));
+    }
+
+    JobGrade getById(Long id) {                               // 給同 package 的 EmployeeService 用
         return jobGradeRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("找不到職級 id=" + id));
     }
 
     @Transactional
-    public JobGrade create(String name) {
+    public JobGradeResponse create(String name) {
         if (jobGradeRepository.existsByName(name)) {
             throw new DuplicateNameException("職級名稱已存在");
         }
-        return jobGradeRepository.save(new JobGrade(name));
+        return JobGradeResponse.from(jobGradeRepository.save(new JobGrade(name)));
     }
 }

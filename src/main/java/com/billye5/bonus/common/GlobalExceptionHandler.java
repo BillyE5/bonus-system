@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -33,9 +34,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {   /
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
+    @ExceptionHandler(InvalidStateException.class)
+    public ProblemDetail handleInvalidState(InvalidStateException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)   // 安全網：資料庫約束擋下來的（UNIQUE、外鍵）
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "資料與現有資料衝突");
+    }
+
+    @Override                                            // JSON 本身壞掉（少逗號、型別不對）時會走到這裡
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException ex, HttpHeaders headers,
+            HttpStatusCode status, WebRequest request) {
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(status, "JSON 格式錯誤，請檢查逗號、引號或欄位型別");
+        return handleExceptionInternal(ex, body, headers, status, request);
     }
 
     @Override                                            // @Valid 驗證失敗時會走到這裡

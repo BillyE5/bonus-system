@@ -19,37 +19,43 @@ public class DepartmentService {
     }
 
     @Transactional(readOnly = true)          // 只查詢
-    public List<Department> findAll() {
-        return departmentRepository.findAll();
+    public List<DepartmentResponse> findAll() {
+        return departmentRepository.findAll().stream()
+                .map(DepartmentResponse::from)              // 每一筆 Entity 轉成 DTO
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public Department findById(Long id) {
+    public DepartmentResponse findById(Long id) {
+        return DepartmentResponse.from(getById(id));
+    }
+
+    Department getById(Long id) {                             // 不加 public：只給同 package（EmployeeService）用
         return departmentRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("找不到部門 id=" + id));   // Optional 沒值就丟 404
     }
 
     @Transactional
-    public Department create(String name) {
+    public DepartmentResponse create(String name) {
         if (departmentRepository.existsByName(name)) {
             throw new DuplicateNameException("部門名稱已存在");
         }
-        return departmentRepository.save(new Department(name));
+        return DepartmentResponse.from(departmentRepository.save(new Department(name)));
     }
 
     @Transactional
-    public Department update(Long id, String name) {
-        Department department = findById(id);
+    public DepartmentResponse update(Long id, String name) {
+        Department department = getById(id);
         if (departmentRepository.existsByNameAndIdNot(name, id)) {    // 排除自己，否則名稱沒改也會被當重複
             throw new DuplicateNameException("部門名稱已存在");
         }
         department.rename(name);
-        return department;          // 不用 save()：交易結束時 JPA 發現欄位變了，自動 UPDATE（dirty checking）
+        return DepartmentResponse.from(department);   // 不用 save()：交易結束時 JPA 發現欄位變了，自動 UPDATE（dirty checking）
     }
 
     @Transactional
     public void delete(Long id) {
-        Department department = findById(id);
+        Department department = getById(id);
         if (employeeRepository.existsByDepartmentId(id)) {           // 先檢查，避免撞到外鍵變成 500
             throw new ResourceInUseException("部門底下還有員工，無法刪除");
         }

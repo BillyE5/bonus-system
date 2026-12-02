@@ -31,18 +31,18 @@ public class JobGradeController {
             String name) {}
 
     @GetMapping
-    public List<JobGrade> findAll() {
+    public List<JobGradeResponse> findAll() {
         return jobGradeService.findAll();
     }
 
     @GetMapping("/{id}")
-    public JobGrade findById(@PathVariable Long id) {
+    public JobGradeResponse findById(@PathVariable Long id) {
         return jobGradeService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public JobGrade create(@Valid @RequestBody JobGradeRequest request) {
+    public JobGradeResponse create(@Valid @RequestBody JobGradeRequest request) {
         return jobGradeService.create(request.name());
     }
 }
