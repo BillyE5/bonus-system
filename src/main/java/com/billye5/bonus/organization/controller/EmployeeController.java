@@ -3,9 +3,13 @@ package com.billye5.bonus.organization.controller;
 import com.billye5.bonus.organization.dto.EmployeeRequest;
 import com.billye5.bonus.organization.dto.EmployeeResponse;
 import com.billye5.bonus.organization.dto.EmployeeUpdateRequest;
+import com.billye5.bonus.organization.entity.EmployeeStatus;
 import com.billye5.bonus.organization.service.EmployeeService;
 
-import java.util.List;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,9 +34,14 @@ public class EmployeeController {
         this.employeeService = employeeService;
     }
 
-    @GetMapping
-    public List<EmployeeResponse> findAll() {
-        return employeeService.findAll();
+    @GetMapping                                      // 例：/api/employees?departmentId=2&keyword=王&page=0&size=5&sort=hireDate,desc
+    public PagedModel<EmployeeResponse> search(
+            @RequestParam(required = false) Long departmentId,
+            @RequestParam(required = false) EmployeeStatus status,
+            @RequestParam(required = false) String keyword,
+            @ParameterObject                         // 讓 Swagger 把 page、size、sort 顯示成三個欄位
+            @PageableDefault(size = 20, sort = "employeeNo") Pageable pageable) {   // 沒傳時的預設值
+        return new PagedModel<>(employeeService.search(departmentId, status, keyword, pageable));   // 包成穩定的 JSON 格式
     }
 
     @GetMapping("/{id}")

@@ -50,12 +50,12 @@
 ## Git 規範
 - Commit 格式：Conventional Commits（`feat:`、`fix:`、`docs:`、`test:`、`chore:`、`refactor:`）
 - 每個 Phase 一個 branch（`phase/03-employee-crud`），完成後合併回 `main`
-- commit 前先跑 `./mvnw verify`
+- commit 前先跑 `./mvnw clean verify`（從零編譯，跟 CI 一樣，避免 target/ 殘留舊檔案）
 
 ## 常用指令
 ```bash
 docker compose up -d db        # 只開資料庫
 ./mvnw spring-boot:run         # 本機啟動
-./mvnw verify                  # 測試 + 建置
+./mvnw clean verify            # 清掉舊產物，測試 + 建置
 docker compose up -d --build   # 全部容器化啟動
 ```

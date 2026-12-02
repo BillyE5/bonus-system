@@ -7,6 +7,10 @@ spring:
     open-in-view: false   # 資料庫查詢限制在 Service 層完成
     hibernate:
       ddl-auto: validate  # Hibernate 只檢查表結構，建表交給 Flyway
+  data:
+    web:
+      pageable:
+        max-page-size: 100   # 防止前端傳 size=999999 一次撈爆
   mvc:
     problemdetails:
       enabled: true

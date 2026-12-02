@@ -21,10 +21,11 @@
 - 錯誤回應：400（含 `errors`、JSON 格式錯誤）、404、409（重複、被引用、狀態不允許、DB 約束安全網）
 - dev 測試資料：`db/dev-seed/R__dev_seed.sql`，只有 dev profile 載入
 - 刪除 `/api/health`，改用 `/actuator/health`
+- `GET /api/employees` 改成分頁＋條件查詢（departmentId、status、keyword；排序白名單；每頁上限 100）
 
 尚未完成（依序）
-1. 驗收 package 重構（**下一步**）
-2. 分頁查詢（`Pageable`）；`join fetch` 搭配分頁要注意的事；索引（Phase 2 留下還沒講的主題）
+1. 驗收員工分頁＋條件查詢（程式已寫，**下一步**）
+2. 索引（Phase 2 留下還沒講的主題）：員工的 department_id、job_grade_id 等
 3. 測試只寫重點（目前只有 `contextLoads`）；整合測試要排除 dev 測試資料；含 race condition 安全網的題目
 4. 勾 `PLAN.md`、tag `v0.3-org-crud`、合併 `main`、2–3 題小測驗
 

@@ -5,12 +5,18 @@ import com.billye5.bonus.organization.dto.EmployeeResponse;
 import com.billye5.bonus.organization.dto.EmployeeUpdateRequest;
 import com.billye5.bonus.organization.entity.Department;
 import com.billye5.bonus.organization.entity.Employee;
+import com.billye5.bonus.organization.entity.EmployeeStatus;
 import com.billye5.bonus.organization.entity.JobGrade;
 import com.billye5.bonus.organization.repository.EmployeeRepository;
 
-import java.util.List;
+import java.util.Set;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.billye5.bonus.common.BadRequestException;
 import com.billye5.bonus.common.DuplicateNameException;
 import com.billye5.bonus.common.NotFoundException;
 
@@ -28,11 +34,18 @@ public class EmployeeService {
         this.jobGradeService = jobGradeService;
     }
 
+    private static final Set<String> SORTABLE = Set.of("employeeNo", "name", "hireDate");   // 允許排序的欄位（白名單）
+
     @Transactional(readOnly = true)
-    public List<EmployeeResponse> findAll() {
-        return employeeRepository.findAllWithDepartmentAndJobGrade().stream()
-                .map(EmployeeResponse::from)            // DTO 轉換要在交易內做，否則 LAZY 欄位讀不到
-                .toList();
+    public Page<EmployeeResponse> search(Long departmentId, EmployeeStatus status, String keyword, Pageable pageable) {
+        for (Sort.Order order : pageable.getSort()) {
+            if (!SORTABLE.contains(order.getProperty())) {
+                throw new BadRequestException("不支援的排序欄位：" + order.getProperty() + "，可用：" + SORTABLE);
+            }
+        }
+        String kw = (keyword == null || keyword.isBlank()) ? null : keyword.strip();   // 空字串當作沒填
+        return employeeRepository.search(departmentId, status, kw, pageable)
+                .map(EmployeeResponse::from);           // Page 也有 map()：轉換內容，分頁資訊保留
     }
 
     @Transactional(readOnly = true)

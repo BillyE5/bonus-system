@@ -1,9 +1,10 @@
 package com.billye5.bonus.organization.repository;
 
 import com.billye5.bonus.organization.entity.Employee;
+import com.billye5.bonus.organization.entity.EmployeeStatus;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -12,6 +13,25 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     boolean existsByEmployeeNo(String employeeNo);
 
-    @Query ("SELECT e FROM Employee e JOIN FETCH e.department JOIN FETCH e.jobGrade")
-    List<Employee> findAllWithDepartmentAndJobGrade();
+    // 條件都是「選填」：參數是 null 就等於不篩選這個條件
+    // keyword 要 CAST：null 放進 CONCAT 時 Hibernate 猜不出型別，會用 bytea 傳給 PostgreSQL → 型別不符報錯
+    @Query(value = """
+            SELECT e FROM Employee e
+            JOIN FETCH e.department d
+            JOIN FETCH e.jobGrade
+            WHERE (:departmentId IS NULL OR d.id = :departmentId)
+              AND (:status IS NULL OR e.status = :status)
+              AND (:keyword IS NULL
+                   OR e.name LIKE CONCAT('%', CAST(:keyword AS String), '%')
+                   OR e.employeeNo LIKE CONCAT('%', CAST(:keyword AS String), '%'))
+            """,
+           countQuery = """
+            SELECT COUNT(e) FROM Employee e
+            WHERE (:departmentId IS NULL OR e.department.id = :departmentId)
+              AND (:status IS NULL OR e.status = :status)
+              AND (:keyword IS NULL
+                   OR e.name LIKE CONCAT('%', CAST(:keyword AS String), '%')
+                   OR e.employeeNo LIKE CONCAT('%', CAST(:keyword AS String), '%'))
+            """)                                            // 算總筆數用：不需要 JOIN FETCH
+    Page<Employee> search(Long departmentId, EmployeeStatus status, String keyword, Pageable pageable);
 }
