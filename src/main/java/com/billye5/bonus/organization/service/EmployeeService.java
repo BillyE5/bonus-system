@@ -81,7 +81,7 @@ public class EmployeeService {
         return EmployeeResponse.from(employee);
     }
 
-    private Employee getById(Long id) {
+    public Employee getById(Long id) {                        // 給考績、計算模組取 Entity 用
         return employeeRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("找不到員工 id=" + id));
     }

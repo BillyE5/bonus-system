@@ -16,9 +16,9 @@
 
 ## Phase 4 明細
 步驟（🧑 = 使用者自己寫，🤖 = Claude 產生）
-1. 🧑 計算公式 `slip/service/BonusCalculator` + 單元測試（BigDecimal、最後才四捨五入）（**進行中**，骨架已建）
-2. 🤖 期間、規則（含係數）、考績的 API 與 dev 測試資料；period/rule/performance/slip 依 ADR 0003 分層
-3. 🧑 找規則：期間對應哪一版規則（找不到、重疊）
+1. 🧑 計算公式 `slip/service/BonusCalculator` + 單元測試（BigDecimal、最後才四捨五入、HALF_UP）✅
+2. 🤖 期間、規則（含係數）、考績的 API 與 dev 測試資料；period/rule/performance/slip 依 ADR 0003 分層 ✅（規則只能新增不能改；dev seed：2 期間、2 版規則、2025 年度 11 筆考績，2026 上半年故意沒考績）
+3. 🧑 找規則：期間對應哪一版規則（找不到、重疊）（**下一步**）
 4. 🧑 批次計算 Service：`@Transactional`、產生獎金單、重算
 5. 🤖 獎金單查詢 API（含明細）
 6. 🧑 樂觀鎖 `@Version` + 測試

@@ -30,3 +30,54 @@ FROM (VALUES
 JOIN department d ON d.name = v.dept_name
 JOIN job_grade  g ON g.name = v.grade_name
 ON CONFLICT (employee_no) DO NOTHING;
+
+-- ===== Phase 4：獎金期間、規則、考績 =====
+
+INSERT INTO bonus_period (name, start_date, end_date) VALUES
+    ('2025 年度',   '2025-01-01', '2025-12-31'),
+    ('2026 上半年', '2026-01-01', '2026-06-30')   -- 故意沒有考績：4-4 測「沒考績的員工」怎麼處理
+ON CONFLICT (name) DO NOTHING;
+
+-- 兩個版本的規則：2026 版基數和係數都調高，用來展示「規則版本化」
+INSERT INTO bonus_rule (version_name, start_date, end_date, base_amount) VALUES
+    ('2025 版', '2025-01-01', '2025-12-31', 30000),
+    ('2026 版', '2026-01-01', '2026-12-31', 32000)
+ON CONFLICT (version_name) DO NOTHING;
+
+INSERT INTO rule_job_grade (bonus_rule_id, job_grade_id, coefficient)
+SELECT r.id, g.id, v.coefficient
+FROM (VALUES
+    ('2025 版', '專員',     1.00),
+    ('2025 版', '資深專員', 1.20),
+    ('2025 版', '主任',     1.50),
+    ('2025 版', '經理',     2.00),
+    ('2026 版', '專員',     1.00),
+    ('2026 版', '資深專員', 1.25),
+    ('2026 版', '主任',     1.60),
+    ('2026 版', '經理',     2.10)
+) AS v(version_name, grade_name, coefficient)
+JOIN bonus_rule r ON r.version_name = v.version_name
+JOIN job_grade  g ON g.name = v.grade_name
+ON CONFLICT (bonus_rule_id, job_grade_id) DO NOTHING;
+
+INSERT INTO rule_performance (bonus_rule_id, grade, coefficient)
+SELECT r.id, v.grade, v.coefficient
+FROM (VALUES
+    ('A', 1.50), ('B', 1.20), ('C', 1.00), ('D', 0.00)
+) AS v(grade, coefficient)
+CROSS JOIN bonus_rule r                           -- 兩個版本的績效係數一樣
+WHERE r.version_name IN ('2025 版', '2026 版')
+ON CONFLICT (bonus_rule_id, grade) DO NOTHING;
+
+-- 2025 年度考績：在職的 11 人都有；D008 已離職，沒有考績
+INSERT INTO performance_review (employee_id, bonus_period_id, grade)
+SELECT e.id, p.id, v.grade
+FROM (VALUES
+    ('D001', 'A'), ('D002', 'B'), ('D003', 'A'), ('D004', 'C'),
+    ('D005', 'B'), ('D006', 'A'), ('D007', 'D'),
+    ('D009', 'B'), ('D010', 'C'),
+    ('D011', 'A'), ('D012', 'B')
+) AS v(employee_no, grade)
+JOIN employee     e ON e.employee_no = v.employee_no
+JOIN bonus_period p ON p.name = '2025 年度'
+ON CONFLICT (employee_id, bonus_period_id) DO NOTHING;

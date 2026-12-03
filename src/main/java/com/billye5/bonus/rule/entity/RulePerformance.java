@@ -1,6 +1,6 @@
-package com.billye5.bonus.rule;
+package com.billye5.bonus.rule.entity;
 
-import com.billye5.bonus.organization.entity.JobGrade;
+import com.billye5.bonus.performance.entity.PerformanceGrade;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class RuleJobGrade {
+public class RulePerformance {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,14 +20,14 @@ public class RuleJobGrade {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private BonusRule bonusRule;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private JobGrade jobGrade;
+    @Enumerated(EnumType.STRING)
+    private PerformanceGrade grade;
 
     private BigDecimal coefficient;
 
-    public RuleJobGrade(BonusRule bonusRule, JobGrade jobGrade, BigDecimal coefficient) {
+    public RulePerformance(BonusRule bonusRule, PerformanceGrade grade, BigDecimal coefficient) {
         this.bonusRule = bonusRule;
-        this.jobGrade = jobGrade;
+        this.grade = grade;
         this.coefficient = coefficient;
     }
 }

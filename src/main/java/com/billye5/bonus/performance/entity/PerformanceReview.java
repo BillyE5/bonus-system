@@ -1,7 +1,7 @@
-package com.billye5.bonus.performance;
+package com.billye5.bonus.performance.entity;
 
 import com.billye5.bonus.organization.entity.Employee;
-import com.billye5.bonus.period.BonusPeriod;
+import com.billye5.bonus.period.entity.BonusPeriod;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -28,6 +28,10 @@ public class PerformanceReview {
     public PerformanceReview(Employee employee, BonusPeriod bonusPeriod, PerformanceGrade grade) {
         this.employee = employee;
         this.bonusPeriod = bonusPeriod;
+        this.grade = grade;
+    }
+
+    public void changeGrade(PerformanceGrade grade) {   // 考績可以改；改完要重新計算獎金（4-4）
         this.grade = grade;
     }
 }
