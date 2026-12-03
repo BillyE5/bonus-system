@@ -1,49 +1,39 @@
 # 交接筆記（換電腦、開新的 Claude 對話時先讀）
 
-最後更新：2026-12-02
+最後更新：2026-12-03
 
 ## 開工指令
-> 讀 `CLAUDE.md`、`PLAN.md`、`docs/handoff.md`，接著做 Phase 3
+> 讀 `CLAUDE.md`、`PLAN.md`、`docs/handoff.md`，接著做 Phase 5
 
 ## 目前進度
 | 項目 | 狀態 |
 |---|---|
 | Phase 0、1 | ✅ tag `v0.1-skeleton` |
 | Phase 2 資料庫與 Entity | ✅ tag `v0.2-schema` |
-| Phase 3 組織模組 CRUD | 程式與測試完成，剩小測驗 → tag `v0.3-org-crud` → 合併 `main` |
-| `main` | 停在 Phase 2，Phase 3 完成後才合併 |
+| Phase 3 組織模組 CRUD | ✅ tag `v0.3-org-crud` |
+| Phase 4 獎金規則與計算 | ✅ tag `v0.4-bonus-calc`（ADR 0004），41 個測試 |
+| README 初版 | ✅ 已寫，repo 可放履歷 |
+| 下一步 | Phase 5 JWT（HR / EMPLOYEE 兩種角色） |
 
-## Phase 3 明細
-已完成（結構見 ADR 0003：`organization/{controller,service,repository,entity,dto}`）
-- 部門 CRUD、職級查詢與新增、員工查詢 / 新增 / 修改 / 離職（`POST /{id}/resign`）
-- 全部改回傳 Response DTO，DTO 轉換在 Service 交易內完成（`open-in-view: false`）
-- 員工列表 N+1 已修（使用者自己寫 `join fetch`，10 條 → 1 條）
-- 錯誤回應：400（含 `errors`、JSON 格式錯誤）、404、409（重複、被引用、狀態不允許、DB 約束安全網）
-- dev 測試資料：`db/dev-seed/R__dev_seed.sql`，只有 dev profile 載入
-- 刪除 `/api/health`，改用 `/actuator/health`
-- 索引 `V2__add_indexes.sql`（已驗收）
-- `GET /api/employees` 改成分頁＋條件查詢（departmentId、status、keyword；排序白名單；每頁上限 100），已驗收
+主線剩下：5 → 8 Docker → 9 CI → 10 VPS 部署 → 11 收尾。Vue、審核流程、報表都在「暫緩」。
 
-尚未完成（依序）
-1. Phase 3 小測驗：2 題口答 + 1 題自己寫測試（UNIQUE 是最後一道防線）（**下一步**）
-2. tag `v0.3-org-crud`、合併 `main`、push
-3. 開 `phase/04-bonus-calc`，進入 Phase 4（獎金計算邏輯由使用者自己寫）
+## Phase 4 做了什麼（面試重點）
+- 規則只能新增版本、不能修改；期間不可重疊；獎金單存係數快照（ADR 0004）
+- 批次計算一個 `@Transactional`，迴圈前先把資料載入 Map，避免 N+1
+- 重算會更新既有獎金單；人工調整用 `@Version` 樂觀鎖，版本不對回 409
+- 金額 `BigDecimal`，最後才 `HALF_UP` 四捨五入
 
-## 合作方式
-- 繁體中文，先講結論；多用圖表
-- 樣板整批產生，每輪結尾附「🔴 必看 / ⚪ 掃過」清單；git 指令由使用者自己執行
-- 程式放哪裡、做到哪、還沒做什麼要先講清楚
-- 目標是搞懂從零到部署；Docker 是配角
-- 問題要給一個明確建議，不要兩種說法並列而沒有結論
-- 使用者做過 Odoo、JNPF（MyBatis-Plus），熟悉的概念可對照說明、不用從頭講
-
-## 節奏：加速版（2026-12-01 使用者同意）
-規則已寫進 `CLAUDE.md`「教學模式」，範圍縮減標在 `PLAN.md`（✂️）。
+## 合作方式（衝刺版，2026-12-03 起）
+- 程式全部由 Claude 寫，每輪結尾附「🔴 必看 / ⚪ 掃過」清單；使用者讀重點、驗收、commit
+- git 指令由使用者自己執行
+- 繁體中文，先講結論；多用圖表；問題給明確建議
+- 不加範圍，想加的寫進 PLAN.md「暫緩」
+- 使用者做過 Odoo、JNPF（MyBatis-Plus），熟悉的概念可對照說明
 
 ## 換電腦
 - 開工先 `git pull`，收工 `git push`
 - `.env` 不在 git，每台電腦各建一次（`cp .env.example .env`）
 - 資料庫資料不會同步，表由 Flyway 建立
-- `V1__init_schema.sql` 已套用，不可修改；改結構新增 `V2__xxx.sql`
-- 環境建立步驟見 `docs/deployment.md`（尚未在 macOS 驗證過）
+- 已套用的 `V*.sql` 不可修改；改結構新增下一版
+- Mac 主機沒有 Java，`./mvnw` 要在 Dev Container 裡跑
 - Dev Container 裡的資料庫插件 Host 填 `db`

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -47,6 +48,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {   /
     @ExceptionHandler(DataIntegrityViolationException.class)   // 安全網：資料庫約束擋下來的（UNIQUE、外鍵）
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "資料與現有資料衝突");
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)   // 樂觀鎖：資料被別人先改了
+    public ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "資料已被其他人修改，請重新整理後再試");
     }
 
     @Override                                            // JSON 本身壞掉（少逗號、型別不對）時會走到這裡

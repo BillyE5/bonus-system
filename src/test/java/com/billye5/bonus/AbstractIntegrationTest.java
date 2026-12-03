@@ -33,6 +33,6 @@ public abstract class AbstractIntegrationTest {
     void resetDatabase() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
         // 每個測試前清空資料，測試之間互不影響；RESTART IDENTITY 讓 id 從 1 開始
-        jdbcTemplate.execute("TRUNCATE employee, job_grade, department RESTART IDENTITY CASCADE");
+        jdbcTemplate.execute("TRUNCATE bonus_slip, performance_review, rule_performance, rule_job_grade, bonus_rule, bonus_period, employee, job_grade, department RESTART IDENTITY CASCADE");
     }
 }

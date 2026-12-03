@@ -3,6 +3,8 @@ package com.billye5.bonus.organization.repository;
 import com.billye5.bonus.organization.entity.Employee;
 import com.billye5.bonus.organization.entity.EmployeeStatus;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -34,4 +36,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
                    OR e.employeeNo LIKE CONCAT('%', CAST(:keyword AS String), '%'))
             """)                                            // 算總筆數用：不需要 JOIN FETCH
     Page<Employee> search(Long departmentId, EmployeeStatus status, String keyword, Pageable pageable);
+
+    // 批次計算用：一次拿到員工＋職級，避免迴圈裡每個人再查一次職級（N+1）
+    @Query("SELECT e FROM Employee e JOIN FETCH e.jobGrade WHERE e.status = :status ORDER BY e.employeeNo")
+    List<Employee> findAllWithJobGradeByStatus(EmployeeStatus status);
 }

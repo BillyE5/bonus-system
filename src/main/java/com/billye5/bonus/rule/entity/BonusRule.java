@@ -1,5 +1,7 @@
-package com.billye5.bonus.rule;
+package com.billye5.bonus.rule.entity;
 
+import com.billye5.bonus.organization.entity.JobGrade;
+import com.billye5.bonus.performance.entity.PerformanceGrade;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -28,10 +30,11 @@ public class BonusRule {
     private BigDecimal baseAmount;
 
     // 反向查詢用：bonus_rule 表沒有這個欄位，外鍵在子表
-    @OneToMany(mappedBy = "bonusRule")
+    // cascade = PERSIST：存規則時，一起存底下的係數（係數不會單獨存在）
+    @OneToMany(mappedBy = "bonusRule", cascade = CascadeType.PERSIST)
     private List<RuleJobGrade> jobGradeCoefficients = new ArrayList<>();
 
-    @OneToMany(mappedBy = "bonusRule")
+    @OneToMany(mappedBy = "bonusRule", cascade = CascadeType.PERSIST)
     private List<RulePerformance> performanceCoefficients = new ArrayList<>();
 
     public BonusRule(String versionName, LocalDate startDate, LocalDate endDate, BigDecimal baseAmount) {
@@ -39,5 +42,14 @@ public class BonusRule {
         this.startDate = startDate;
         this.endDate = endDate;
         this.baseAmount = baseAmount;
+    }
+
+    // 雙向關聯：兩邊都要設定。子表的 bonusRule 才是真正寫進資料庫外鍵的那一邊
+    public void addJobGradeCoefficient(JobGrade jobGrade, BigDecimal coefficient) {
+        jobGradeCoefficients.add(new RuleJobGrade(this, jobGrade, coefficient));
+    }
+
+    public void addPerformanceCoefficient(PerformanceGrade grade, BigDecimal coefficient) {
+        performanceCoefficients.add(new RulePerformance(this, grade, coefficient));
     }
 }

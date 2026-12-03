@@ -1,4 +1,4 @@
-package com.billye5.bonus.period;
+package com.billye5.bonus.period.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;

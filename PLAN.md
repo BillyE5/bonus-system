@@ -4,19 +4,20 @@
 
 ## 進行順序：最小版優先
 ```
-主線   0 → 1 → 2 → 3 → 4 → 4.5（Vue 3）🏁 最小版 → 5 → 8 → 9 → 11
-暫緩   6 審核流程、7 報表與排程、10 上線部署（內容保留在後面，有時間再做）
+主線   0 → 1 → 2 → 3 → 4 → 5 → 8 → 9 → 10 → 11 🏁（Swagger UI 當展示介面）
+暫緩   4.5 Vue 前端、6 審核流程、7 報表與排程（內容保留在後面，有時間再做）
 ```
 
-> **節奏：加速版（2026-12-01 起）**。CRUD、DTO、設定由 Claude 整批產生並附「🔴 必看 / ⚪ 掃過」清單；
-> 我自己寫：獎金計算邏輯、交易與樂觀鎖、一次 N+1 修正。範圍縮減標在各 Phase 內（✂️）。
+> **節奏：衝刺版（2026-12-03 起）**。目標是能跑、能展示、講得出設計理由。
+> 程式全部由 Claude 寫並附「🔴 必看 / ⚪ 掃過」清單，我讀重點、驗收、commit；時間留給八股文與 NeetCode。
+> （Phase 0–3 與 4-1 計算公式是我自己寫的；加速版 2026-12-01 → 衝刺版 2026-12-03）
 
 ## 專案目標
-1. 做出一個**用 Docker 一行就能跑起、可以展示**的系統（Spring Boot 後端 + Vue 3 前端）
+1. 做出一個**用 Docker 一行就能跑起、可以展示**的系統（Spring Boot 後端，用 Swagger UI 展示；Vue 3 前端暫緩）
 2. 涵蓋企業後端的核心技能：CRUD、業務規則、交易與併發、權限、測試、容器化、CI
 3. 全程留下紀錄（devlog、錯誤排除、技術決策），面試時能拿出來講
 
-## 系統全貌（HTTPS 與自動部署屬於暫緩的 Phase 10）
+## 系統全貌
 ```
    使用者 (Vue 3 前端 / Swagger UI)
                  │ HTTPS
@@ -94,47 +95,32 @@
 **Tag**：`v0.3-org-crud`
 
 ## Phase 4｜獎金規則與計算（約 3 天）⭐ 核心
-- [ ] 規則 Entity：績效等級（A/B/C/D）、職級係數、獎金基數、生效期間
-- [ ] **自己寫**計算邏輯：`獎金 = 基數 × 職級係數 × 績效係數`（可擴充）
-- [ ] 計算結果保留明細（用了哪一版規則、每個係數）
-- [ ] 金額一律用 `BigDecimal`
-- [ ] **自己寫**獎金單樂觀鎖（`@Version`）：同時修改時回 409，寫一個測試驗證（約半天）
-- [ ] 計算邏輯寫完整單元測試（邊界值、規則不存在、期間重疊）
+- [x] 規則 Entity：績效等級（A/B/C/D）、職級係數、獎金基數、生效期間
+- [x] 計算邏輯（公式 `BonusCalculator` 自己寫）：`獎金 = 基數 × 職級係數 × 績效係數`（可擴充）
+- [x] 計算結果保留明細（用了哪一版規則、每個係數）
+- [x] 金額一律用 `BigDecimal`
+- [x] 獎金單樂觀鎖（`@Version`）：同時修改時回 409，寫一個測試驗證
+- [x] 計算邏輯測試（邊界值、規則不存在、期間重疊）（✂️ 只測關鍵情境）
 
 **完成標準**：給一個期間，能批次算出全部員工獎金，明細可查
 **學習重點**：Strategy Pattern、`BigDecimal` 為什麼不能用 double、`@Transactional`、樂觀鎖 vs 悲觀鎖
-**ADR**：0003-獎金規則版本化設計
+**ADR**：0004-獎金規則版本化設計（0003 已用於 package 結構）
 **Tag**：`v0.4-bonus-calc`
-
-## Phase 4.5｜Vue 3 前端（約 2–4 天）🏁 最小版完成
-- [ ] Dev Container 加入 Node.js LTS
-- [ ] 建立 Vue 3 專案（Vite），放在 `frontend/`
-- [ ] 開發時用 Vite proxy 把 `/api` 轉給 Spring Boot
-- [ ] 三個頁面：員工列表、執行獎金計算、獎金結果與明細（✂️ 樣式從簡）
-- [ ] 處理載入中與 API 錯誤訊息
-
-**完成標準**：在瀏覽器選一個期間、執行計算、看得到每位員工的獎金明細
-**學習重點**：前後端分離、元件、呼叫 API、為什麼會有 CORS
-**Tag**：`v0.4.5-frontend`
-
-> 最小版沒有登入功能，只在本機使用；公開上線前要先完成 Phase 5。
 
 ## Phase 5｜安全與權限（約 2 天）
 - [ ] Spring Security + JWT 登入（`POST /api/auth/login`）
-- [ ] 前端登入頁，呼叫 API 時帶 token
 - [ ] 密碼用 BCrypt
 - [ ] 角色權限：員工只能看自己、HR 看全部（✂️ 主管看部門列入 v2）
 - [ ] 方法層級權限（`@PreAuthorize`）
 
 **完成標準**：沒帶 token 回 401、權限不足回 403，有測試覆蓋
 **學習重點**：認證 vs 授權、JWT 結構、Security Filter Chain（要畫圖）
-**ADR**：0004-JWT-vs-Session
+**ADR**：0005-JWT-vs-Session
 **Tag**：`v0.5-security`
 
 ## Phase 8｜容器化（約 1 天）
 - [ ] 寫多階段 Dockerfile（build stage + 精簡 runtime stage）
 - [ ] `docker-compose.yml` 加入 app，用 `.env` 管理密碼
-- [ ] 前端 `npm run build` 的靜態檔由 Caddy 提供（本機用 HTTP），`/api` 轉給 app
 - [ ] Actuator health check 接到 compose `healthcheck`
 
 **完成標準**：乾淨的機器上 `docker compose up -d --build` 一行跑起整套系統
@@ -150,14 +136,38 @@
 **要記錄**：deployment.md「CI/CD 流程」章節
 **Tag**：`v0.9-ci`
 
+## Phase 10｜上線部署（約 1.5 天）
+- [ ] 租 VPS（Hetzner / Linode / GCP 免費額度），設定 SSH 金鑰、防火牆（ufw）
+- [ ] 安裝 Docker，用 compose 從 GHCR 拉 image 啟動
+- [ ] Caddy 反向代理 + 自動 HTTPS（需要一個網域，可用免費子網域）
+- [ ] GitHub Actions 加 deploy job：SSH 到 VPS 執行 `docker compose pull && up -d`
+- [ ] DB 每日備份（`pg_dump` + cron）
+
+**完成標準**：`https://你的網域/swagger-ui.html` 公開可用，push 後自動更新
+✂️ 衝刺版：DB 備份、自動部署 job 可以先手動，履歷有網址最重要
+**要記錄**：deployment.md「VPS 部署」完整步驟（從空機器開始）
+**Tag**：`v1.1-deploy`
+
 ## Phase 11｜收尾（約 0.5 天）
-- [ ] README：專案介紹、架構圖、技術棧、啟動方式、測試帳號、截圖
+- [ ] README：專案介紹、架構圖、技術棧、啟動方式、測試帳號、截圖（初版已在 Phase 4 後先寫，之後補徽章、網址、截圖）
 
 **Tag**：`v1.0-release` 🎉
 
 ---
 
-## 暫緩（有時間再做，建議順序：6 → 10 → 7）
+## 暫緩（有時間再做，建議順序：4.5 → 6 → 7）
+
+## Phase 4.5｜Vue 3 前端（約 2–4 天）（暫緩：展示先用 Swagger UI）
+- [ ] Dev Container 加入 Node.js LTS
+- [ ] 建立 Vue 3 專案（Vite），放在 `frontend/`
+- [ ] 開發時用 Vite proxy 把 `/api` 轉給 Spring Boot
+- [ ] 三個頁面：員工列表、執行獎金計算、獎金結果與明細（✂️ 樣式從簡）
+- [ ] 處理載入中與 API 錯誤訊息
+
+**完成標準**：在瀏覽器選一個期間、執行計算、看得到每位員工的獎金明細
+**學習重點**：前後端分離、元件、呼叫 API、為什麼會有 CORS
+**Tag**：`v0.4.5-frontend`
+
 
 ## Phase 6｜審核流程（約 2 天）
 - [ ] 狀態機：`DRAFT → SUBMITTED → MANAGER_APPROVED → HR_APPROVED → PAID`（可退回 `REJECTED`）
@@ -167,17 +177,6 @@
 **完成標準**：完整跑完一張獎金單的生命週期，紀錄可查
 **學習重點**：狀態機設計（樂觀鎖已移到 Phase 4）
 **Tag**：`v0.6-workflow`
-
-## Phase 10｜上線部署（約 1.5 天）
-- [ ] 租 VPS（Hetzner / Linode / GCP 免費額度），設定 SSH 金鑰、防火牆（ufw）
-- [ ] 安裝 Docker，用 compose 從 GHCR 拉 image 啟動
-- [ ] Caddy 反向代理 + 自動 HTTPS（需要一個網域，可用免費子網域）
-- [ ] GitHub Actions 加 deploy job：SSH 到 VPS 執行 `docker compose pull && up -d`
-- [ ] DB 每日備份（`pg_dump` + cron）
-
-**完成標準**：`https://你的網域/swagger-ui.html` 公開可用，push 後自動更新
-**要記錄**：deployment.md「VPS 部署」完整步驟（從空機器開始）
-**Tag**：`v1.1-deploy`
 
 ## Phase 7｜報表與排程（約 1.5 天）
 - [ ] 匯出某期間獎金 Excel（Apache POI）
