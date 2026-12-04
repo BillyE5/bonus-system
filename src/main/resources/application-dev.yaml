@@ -7,3 +7,6 @@ spring:
     show-sql: true        # 開發時印出 SQL
   flyway:
     locations: classpath:db/migration,classpath:db/dev-seed   # dev 多載入測試資料；prod 只有 db/migration
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-at-least-32-bytes!!}   # HS256 至少 32 bytes

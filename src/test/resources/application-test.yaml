@@ -5,3 +5,6 @@ spring:
     locations: classpath:db/migration
   jpa:
     show-sql: false
+app:
+  jwt:
+    secret: test-only-secret-at-least-32-bytes-long!!

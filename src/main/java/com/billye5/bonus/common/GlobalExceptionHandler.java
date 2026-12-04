@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -53,6 +54,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {   /
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)   // 樂觀鎖：資料被別人先改了
     public ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "資料已被其他人修改，請重新整理後再試");
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)    // 登入失敗
+    public ProblemDetail handleBadCredentials(BadCredentialsException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
     }
 
     @Override                                            // JSON 本身壞掉（少逗號、型別不對）時會走到這裡

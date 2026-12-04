@@ -1,5 +1,6 @@
 package com.billye5.bonus.organization.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.billye5.bonus.organization.dto.JobGradeRequest;
 import com.billye5.bonus.organization.dto.JobGradeResponse;
 import com.billye5.bonus.organization.service.JobGradeService;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
+@PreAuthorize("hasRole('HR')")             // 整個 Controller 只有 HR 能用
 @RequestMapping("/api/job-grades")                // 網址慣例：小寫、多個字用 - 連接、複數
 public class JobGradeController {
 

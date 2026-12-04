@@ -1,5 +1,6 @@
 package com.billye5.bonus.organization.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.billye5.bonus.organization.dto.DepartmentRequest;
 import com.billye5.bonus.organization.dto.DepartmentResponse;
 import com.billye5.bonus.organization.service.DepartmentService;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
+@PreAuthorize("hasRole('HR')")             // 整個 Controller 只有 HR 能用
 @RequestMapping("/api/departments")
 public class DepartmentController {
 

@@ -108,10 +108,10 @@
 **Tag**：`v0.4-bonus-calc`
 
 ## Phase 5｜安全與權限（約 2 天）
-- [ ] Spring Security + JWT 登入（`POST /api/auth/login`）
-- [ ] 密碼用 BCrypt
-- [ ] 角色權限：員工只能看自己、HR 看全部（✂️ 主管看部門列入 v2）
-- [ ] 方法層級權限（`@PreAuthorize`）
+- [x] Spring Security + JWT 登入（`POST /api/auth/login`）
+- [x] 密碼用 BCrypt
+- [x] 角色權限：員工只能看自己、HR 看全部（✂️ 主管看部門列入 v2）
+- [x] 方法層級權限（`@PreAuthorize`）
 
 **完成標準**：沒帶 token 回 401、權限不足回 403，有測試覆蓋
 **學習重點**：認證 vs 授權、JWT 結構、Security Filter Chain（要畫圖）

@@ -81,3 +81,14 @@ FROM (VALUES
 JOIN employee     e ON e.employee_no = v.employee_no
 JOIN bonus_period p ON p.name = '2025 年度'
 ON CONFLICT (employee_id, bonus_period_id) DO NOTHING;
+
+-- 測試帳號（Phase 5）：hr / hr123456（HR）、emp / emp123456（員工 D003 黃俊傑）
+-- 密碼是 BCrypt 雜湊；只在 dev profile 載入
+INSERT INTO app_user (username, password_hash, role, employee_id)
+SELECT 'hr', '$2a$10$Hil/cDo4rUwCDLtdKmEIWe0H8pFR.qJJa5Gt/NBQsib1cxvxbfD5O', 'HR', NULL
+ON CONFLICT (username) DO NOTHING;
+
+INSERT INTO app_user (username, password_hash, role, employee_id)
+SELECT 'emp', '$2a$10$ymU/Z0NycyuIWrA32DL5PeOgebIvSXy9DPNar.u65Wb8L5AcYmyyS', 'EMPLOYEE', e.id
+FROM employee e WHERE e.employee_no = 'D003'
+ON CONFLICT (username) DO NOTHING;
