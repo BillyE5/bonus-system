@@ -1,0 +1,10 @@
+# 不送進 build context：讓 build 更快，也避免機密（.env）被打包進 image
+target/
+.git/
+.env
+.devcontainer/
+.vscode/
+.idea/
+.claude/
+docs/
+*.md

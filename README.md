@@ -2,7 +2,7 @@
 
 用 Spring Boot **從零建立**的企業後端：HR 設定獎金規則與考績，系統依期間**批次計算**全公司員工的獎金，每張獎金單都能追溯「用哪一版規則、哪些係數算出來的」。
 
-> 🚧 開發中：核心功能（組織、規則、計算、JWT 權限）已完成；Docker、CI、雲端部署進行中。進度見 [PLAN.md](PLAN.md)。
+> 🚧 開發中：核心功能與 Docker 化已完成；CI、雲端部署進行中。進度見 [PLAN.md](PLAN.md)。
 
 ## 技術棧
 | 類別 | 使用 |
@@ -12,7 +12,7 @@
 | 測試 | JUnit 5、AssertJ、Testcontainers（整合測試用真的 PostgreSQL） |
 | 安全 | Spring Security、OAuth2 Resource Server（JWT, HS256）、BCrypt |
 | 文件 | springdoc-openapi（Swagger UI） |
-| 環境 | Docker Compose、Dev Container（主機不用裝 JDK） |
+| 環境 | Docker（多階段建置）、Docker Compose、Dev Container（主機不用裝 JDK） |
 
 ## 架構
 ```
@@ -83,8 +83,16 @@ POST /api/bonus-slips/calculate?periodId=1
 開發過程踩過的坑記錄在 [troubleshooting.md](docs/troubleshooting.md)，技術決策記錄在 [docs/adr](docs/adr)。
 
 ## 快速啟動
-需要：Docker、VS Code（Dev Containers 擴充套件）
+### 方法一：只用 Docker（展示用，最快）
+```bash
+cp .env.example .env
+```
+```bash
+docker compose up -d --build
+```
+`docker compose ps` 看到 app 是 `healthy` 後，打開 <http://localhost:8080/swagger-ui.html>。
 
+### 方法二：開發環境（VS Code Dev Container）
 ```bash
 cp .env.example .env
 ```
@@ -139,5 +147,6 @@ dev profile 會自動載入測試資料（部門、員工、2 個期間、2 版�
 - [x] 組織 CRUD、分頁、統一錯誤處理
 - [x] 獎金規則版本化、批次計算、樂觀鎖
 - [x] JWT 登入與角色權限（HR / EMPLOYEE）
-- [ ] Docker 化、GitHub Actions CI
+- [x] Docker 化（多階段 Dockerfile、compose healthcheck）
+- [ ] GitHub Actions CI
 - [ ] 部署到 VPS（Caddy + HTTPS）
