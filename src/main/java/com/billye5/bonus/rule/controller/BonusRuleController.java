@@ -1,5 +1,6 @@
 package com.billye5.bonus.rule.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.billye5.bonus.rule.dto.BonusRuleRequest;
 import com.billye5.bonus.rule.dto.BonusRuleResponse;
 import com.billye5.bonus.rule.dto.BonusRuleSummaryResponse;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
+@PreAuthorize("hasRole('HR')")             // 整個 Controller 只有 HR 能用
 @RequestMapping("/api/bonus-rules")
 public class BonusRuleController {
 

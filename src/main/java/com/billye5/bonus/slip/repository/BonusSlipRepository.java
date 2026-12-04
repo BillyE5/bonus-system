@@ -31,6 +31,18 @@ public interface BonusSlipRepository extends JpaRepository<BonusSlip, Long> {
             JOIN FETCH e.department
             JOIN FETCH s.jobGrade
             JOIN FETCH s.bonusRule
+            JOIN FETCH s.bonusPeriod p
+            WHERE e.id = :employeeId
+            ORDER BY p.startDate DESC
+            """)
+    List<BonusSlip> findDetailsByEmployeeId(Long employeeId);   // 員工查自己的（新到舊）
+
+    @Query("""
+            SELECT s FROM BonusSlip s
+            JOIN FETCH s.employee e
+            JOIN FETCH e.department
+            JOIN FETCH s.jobGrade
+            JOIN FETCH s.bonusRule
             JOIN FETCH s.bonusPeriod
             WHERE s.id = :id
             """)

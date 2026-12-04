@@ -33,6 +33,13 @@ public class BonusSlipService {
     }
 
     @Transactional(readOnly = true)
+    public List<BonusSlipResponse> findByEmployee(Long employeeId) {
+        return bonusSlipRepository.findDetailsByEmployeeId(employeeId).stream()
+                .map(BonusSlipResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public BonusSlipResponse findById(Long id) {
         return BonusSlipResponse.from(getDetail(id));
     }

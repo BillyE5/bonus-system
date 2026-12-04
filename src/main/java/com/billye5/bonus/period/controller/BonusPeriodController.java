@@ -1,5 +1,6 @@
 package com.billye5.bonus.period.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.billye5.bonus.period.dto.BonusPeriodRequest;
 import com.billye5.bonus.period.dto.BonusPeriodResponse;
 import com.billye5.bonus.period.service.BonusPeriodService;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
+@PreAuthorize("hasRole('HR')")             // 整個 Controller 只有 HR 能用
 @RequestMapping("/api/bonus-periods")
 public class BonusPeriodController {
 

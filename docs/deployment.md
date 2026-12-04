@@ -64,8 +64,8 @@ cp .env.example .env
 ### 環境變數（`.env`）
 | 變數 | 說明 | 範例 |
 |---|---|---|
-| `DB_PASSWORD` | | |
-| `JWT_SECRET` | | |
+| `DB_PASSWORD` | 資料庫密碼 | 正式環境用隨機長字串 |
+| `JWT_SECRET` | JWT 簽章密鑰，至少 32 字元；prod 沒設會啟動失敗 | `openssl rand -base64 48` 產生 |
 
 > `.env` 不進 git，只提交 `.env.example`
 

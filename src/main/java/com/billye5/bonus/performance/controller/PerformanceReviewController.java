@@ -1,5 +1,6 @@
 package com.billye5.bonus.performance.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.billye5.bonus.performance.dto.PerformanceReviewRequest;
 import com.billye5.bonus.performance.dto.PerformanceReviewResponse;
 import com.billye5.bonus.performance.dto.PerformanceReviewUpdateRequest;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
+@PreAuthorize("hasRole('HR')")             // 整個 Controller 只有 HR 能用
 @RequestMapping("/api/performance-reviews")
 public class PerformanceReviewController {
 

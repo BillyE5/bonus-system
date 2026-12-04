@@ -5,3 +5,6 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     show-sql: false
+app:
+  jwt:
+    secret: ${JWT_SECRET}   # 正式環境一定要用環境變數，沒設就啟動失敗

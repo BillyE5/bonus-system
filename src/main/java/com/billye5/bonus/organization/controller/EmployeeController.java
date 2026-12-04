@@ -1,5 +1,6 @@
 package com.billye5.bonus.organization.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.billye5.bonus.organization.dto.EmployeeRequest;
 import com.billye5.bonus.organization.dto.EmployeeResponse;
 import com.billye5.bonus.organization.dto.EmployeeUpdateRequest;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 @RestController
+@PreAuthorize("hasRole('HR')")             // 整個 Controller 只有 HR 能用
 @RequestMapping("/api/employees")
 public class EmployeeController {
 

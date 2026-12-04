@@ -1,9 +1,9 @@
 # 交接筆記（換電腦、開新的 Claude 對話時先讀）
 
-最後更新：2026-12-03
+最後更新：2026-12-04
 
 ## 開工指令
-> 讀 `CLAUDE.md`、`PLAN.md`、`docs/handoff.md`，接著做 Phase 5
+> 讀 `CLAUDE.md`、`PLAN.md`、`docs/handoff.md`，接著做 Phase 8
 
 ## 目前進度
 | 項目 | 狀態 |
@@ -12,16 +12,23 @@
 | Phase 2 資料庫與 Entity | ✅ tag `v0.2-schema` |
 | Phase 3 組織模組 CRUD | ✅ tag `v0.3-org-crud` |
 | Phase 4 獎金規則與計算 | ✅ tag `v0.4-bonus-calc`（ADR 0004），41 個測試 |
-| README 初版 | ✅ 已寫，repo 可放履歷 |
-| 下一步 | Phase 5 JWT（HR / EMPLOYEE 兩種角色） |
+| README 初版 | ✅ 已寫，repo 已放履歷 |
+| Phase 5 JWT 權限 | ✅ tag `v0.5-security`（ADR 0005），46 個測試 |
+| 下一步 | Phase 8 Docker 化 |
 
-主線剩下：5 → 8 Docker → 9 CI → 10 VPS 部署 → 11 收尾。Vue、審核流程、報表都在「暫緩」。
+主線剩下：8 Docker → 9 CI → 10 VPS 部署 → 11 收尾。Vue、審核流程、報表都在「暫緩」。
 
 ## Phase 4 做了什麼（面試重點）
 - 規則只能新增版本、不能修改；期間不可重疊；獎金單存係數快照（ADR 0004）
 - 批次計算一個 `@Transactional`，迴圈前先把資料載入 Map，避免 N+1
 - 重算會更新既有獎金單；人工調整用 `@Version` 樂觀鎖，版本不對回 409
 - 金額 `BigDecimal`，最後才 `HALF_UP` 四捨五入
+
+## Phase 5 做了什麼（面試重點）
+- JWT 用 Spring 官方 OAuth2 Resource Server 驗證，自己只寫簽發（`auth/service/JwtService`）
+- 角色：HR 全部、EMPLOYEE 只能 `GET /api/bonus-slips/me`（employeeId 從 token 取）
+- 測試：`mockMvc` 預設 HR 身分；`anonymousMvc` 走真正登入流程
+- dev 測試帳號見 README
 
 ## 合作方式（衝刺版，2026-12-03 起）
 - 程式全部由 Claude 寫，每輪結尾附「🔴 必看 / ⚪ 掃過」清單；使用者讀重點、驗收、commit
