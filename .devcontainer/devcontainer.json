@@ -2,6 +2,7 @@
   "name": "bonus-system",
   "dockerComposeFile": ["../docker-compose.yml", "docker-compose.dev.yml"],
   "service": "dev",
+  "runServices": ["dev", "db"],
   "workspaceFolder": "/workspaces/bonus-system",
   "features": {
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {

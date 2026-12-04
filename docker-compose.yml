@@ -22,5 +22,30 @@ services:
       timeout: 3s
       retries: 10
 
+  # 後端程式：用專案根目錄的 Dockerfile 建 image
+  # 開發時不會啟動它（Dev Container 只開 dev、db），要用時：docker compose up -d --build
+  app:
+    build: .
+    image: bonus-system:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod,demo}   # 預設 prod + 展示資料
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME}                    # 容器之間用服務名稱 db 連線
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}            # prod 沒設會啟動失敗（application-prod.yaml 沒給預設值）
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"   # 8080 被占用時可在 .env 設 APP_PORT
+    depends_on:
+      db:
+        condition: service_healthy    # 資料庫 ready 了才啟動 app
+    healthcheck:
+      # Actuator 會實際檢查資料庫連線；回 UP 才算健康
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 40s               # 啟動期間失敗不算數（Spring 要幾秒才起得來）
+      retries: 5
+    restart: unless-stopped           # 當掉自動重啟；手動 stop 就不重啟
+
 volumes:
   db-data:

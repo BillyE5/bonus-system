@@ -3,7 +3,7 @@
 最後更新：2026-12-04
 
 ## 開工指令
-> 讀 `CLAUDE.md`、`PLAN.md`、`docs/handoff.md`，接著做 Phase 8
+> 讀 `CLAUDE.md`、`PLAN.md`、`docs/handoff.md`，接著做 Phase 9
 
 ## 目前進度
 | 項目 | 狀態 |
@@ -14,9 +14,10 @@
 | Phase 4 獎金規則與計算 | ✅ tag `v0.4-bonus-calc`（ADR 0004），41 個測試 |
 | README 初版 | ✅ 已寫，repo 已放履歷 |
 | Phase 5 JWT 權限 | ✅ tag `v0.5-security`（ADR 0005），46 個測試 |
-| 下一步 | Phase 8 Docker 化 |
+| Phase 8 Docker 化 | ✅ tag `v0.8-docker`，`docker compose up -d --build` 一行啟動 |
+| 下一步 | Phase 9 CI（GitHub Actions） |
 
-主線剩下：8 Docker → 9 CI → 10 VPS 部署 → 11 收尾。Vue、審核流程、報表都在「暫緩」。
+主線剩下：9 CI → 10 VPS 部署 → 11 收尾。Vue、審核流程、報表都在「暫緩」。
 
 ## Phase 4 做了什麼（面試重點）
 - 規則只能新增版本、不能修改；期間不可重疊；獎金單存係數快照（ADR 0004）
@@ -29,6 +30,11 @@
 - 角色：HR 全部、EMPLOYEE 只能 `GET /api/bonus-slips/me`（employeeId 從 token 取）
 - 測試：`mockMvc` 預設 HR 身分；`anonymousMvc` 走真正登入流程
 - dev 測試帳號見 README
+
+## Phase 8 做了什麼
+- 多階段 `Dockerfile`（JDK 編譯 → JRE 執行、非 root、curl 給 healthcheck）
+- compose 加 `app`：等 db healthy 才啟動；預設 profile `prod,demo`（展示資料）
+- Dev Container 用 `runServices` 只開 dev、db；`.env` 新增 `JWT_SECRET`、選填 `APP_PORT`
 
 ## 合作方式（衝刺版，2026-12-03 起）
 - 程式全部由 Claude 寫，每輪結尾附「🔴 必看 / ⚪ 掃過」清單；使用者讀重點、驗收、commit

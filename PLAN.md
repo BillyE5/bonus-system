@@ -119,9 +119,9 @@
 **Tag**：`v0.5-security`
 
 ## Phase 8｜容器化（約 1 天）
-- [ ] 寫多階段 Dockerfile（build stage + 精簡 runtime stage）
-- [ ] `docker-compose.yml` 加入 app，用 `.env` 管理密碼
-- [ ] Actuator health check 接到 compose `healthcheck`
+- [x] 寫多階段 Dockerfile（build stage + 精簡 runtime stage）
+- [x] `docker-compose.yml` 加入 app，用 `.env` 管理密碼
+- [x] Actuator health check 接到 compose `healthcheck`
 
 **完成標準**：乾淨的機器上 `docker compose up -d --build` 一行跑起整套系統
 **學習重點**：image vs container、多階段建置為什麼讓 image 變小
